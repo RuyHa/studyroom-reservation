@@ -37,17 +37,25 @@
 
 #### 지점 탐색
 
+지점을 검색하고 목록에서 운영 중인 공간을 살펴볼 수 있습니다.
+
 ![지점 탐색 화면](docs/screenshots/user-branches.png)
 
 #### 지점 상세
+
+지점의 사진과 운영시간 등 상세 정보를 확인하고 예약으로 이동할 수 있습니다.
 
 ![지점 상세 화면](docs/screenshots/user-branch.png)
 
 #### 좌석 예약
 
+날짜와 이용 시간을 고른 뒤 좌석 배치도에서 예약 가능한 좌석을 선택합니다.
+
 ![좌석 예약 화면](docs/screenshots/user-reserve.png)
 
 #### 마이페이지
+
+예약 내역과 포인트·이용권 정보를 확인하고 예약을 관리합니다.
 
 ![마이페이지 화면](docs/screenshots/user-mypage.png)
 
@@ -55,15 +63,31 @@
 
 #### 지점 관리
 
+지점과 운영시간, 좌석 배치 및 휴무·일시 중지 정보를 관리합니다.
+
 ![지점 관리 화면](docs/screenshots/admin-branches.png)
 
 #### 예약 관리
+
+예약을 조회하고 관리하며 운영 변경의 영향을 받는 예약과 반환 내역을 확인합니다.
 
 ![예약 관리 화면](docs/screenshots/admin-reservations.png)
 
 #### 지점 통계
 
+지점별 통계와 사용자별 정보를 조회합니다.
+
 ![지점 통계 화면](docs/screenshots/admin-stats.png)
+
+### Swagger 문서
+
+배포된 Swagger 문서가 없어 로컬 개발 환경의 화면을 첨부했습니다. 엔드포인트와 요청 파라미터, 응답 예시를 확인할 수 있습니다.
+
+![Swagger 목록](docs/screenshots/swagger.png)
+
+`GET /api/v1/branches/{branchd}`의 요청 파라미터와 200 응답 예시:
+
+![Swagger 지점 상세 예시](docs/screenshots/swagger-example.png)
 
 ## 설계 포인트
 
