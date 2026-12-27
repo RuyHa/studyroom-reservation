@@ -1,0 +1,6 @@
+.local/
+.env*
+dist/
+node_modules/
+
+.photo-test-*/

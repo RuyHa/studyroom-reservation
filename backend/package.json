@@ -1,0 +1,38 @@
+{
+  "name": "studyroom-backend",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "start": "node --env-file=.env dist/main.js",
+    "setup": "node --env-file=.env dist/setup.js",
+    "test": "npm run build && node scripts/isolated-tests.mjs",
+    "photos": "node --env-file=.env dist/replace-photos.js",
+    "format": "prettier --write src scripts test"
+  },
+  "dependencies": {
+    "@nestjs/common": "12.7.6",
+    "@nestjs/core": "12.7.6",
+    "@nestjs/platform-express": "12.7.6",
+    "express": "5.3.0",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "7.8.2",
+    "@nestjs/authentication": "1.1.0",
+    "@nestjs/swagger": "12.2.0",
+    "pg": "8.23.1",
+    "ajv": "8.21.0",
+    "ajv-formats": "3.0.1",
+    "multer": "2.5.0",
+    "sharp": "0.35.6"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "@types/node": "25.0.3",
+    "@types/express": "5.0.6",
+    "@types/multer": "2.3.0",
+    "@types/pg": "8.23.1",
+    "@nestjs/testing": "12.7.6",
+    "prettier": "3.10.3"
+  }
+}

@@ -1,0 +1,189 @@
+.benefits {
+  --offer-edge: var(--space-24);
+  --base: var(--color-pass-surface);
+  position: relative;
+  border-radius: var(--radius-card);
+  background: var(--base);
+  color: var(--color-text);
+  isolation: isolate;
+}
+.point-offer {
+  --base: var(--color-point-surface);
+}
+.benefits .offer-link {
+  display: grid;
+  grid-template-columns: 49% 51%;
+  min-height: 120px;
+  border-radius: inherit;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+  padding-left: var(--offer-edge);
+  padding-top: var(--space-8);
+  text-decoration: none;
+}
+.offer-link::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.offer-copy {
+  display: grid;
+  gap: var(--space-8);
+  align-content: center;
+  padding-block: var(--space-8);
+  font-size: var(--type-secondary-size);
+  line-height: var(--type-secondary-line);
+  font-weight: 500;
+  min-width: 0;
+}
+.offer-copy strong {
+  font-size: var(--type-title-size);
+  line-height: var(--type-title-line);
+  font-weight: 600;
+}
+.offer-action {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  font-weight: 500;
+}
+.offer-art {
+  position: relative;
+  align-self: stretch;
+  pointer-events: none;
+  margin-right: var(--space-8);
+}
+.offer-art img {
+  position: absolute;
+  inset: 0;
+  object-fit: contain;
+  visibility: hidden;
+  transform: translateX(var(--space-8));
+  transition: transform 180ms var(--ease);
+}
+.offer-art .shown {
+  visibility: visible;
+  transform: none;
+}
+.offer-controls,
+.offer-switch {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.offer-controls {
+  justify-content: space-between;
+  padding: 0 var(--space-8) var(--space-8) var(--offer-edge);
+}
+.offer-switch {
+  flex-wrap: wrap;
+  gap: var(--space-16);
+}
+.offer-controls button {
+  position: relative;
+  transition: none;
+  border: 0;
+  background: transparent;
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
+  padding-inline: 0;
+  color: var(--palette-neutral-strong2);
+  font-weight: 500;
+}
+.offer-controls button[aria-current] {
+  color: var(--color-text);
+  font-weight: 600;
+}
+.offer-switch button[aria-current]::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 var(--space-8);
+  height: 2px;
+  background: currentColor;
+}
+.offer-controls .offer-play {
+  flex: none;
+  color: var(--color-text);
+  padding-inline: 0;
+}
+@media (hover: hover) {
+  .benefits .offer-controls button:hover {
+    color: var(--color-text);
+    background: rgb(255 255 255 / 45%);
+  }
+  .offer-link:hover .offer-action {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+@container (max-width: 22rem) {
+  .benefits {
+    --offer-edge: var(--space-16);
+  }
+  .benefits .offer-link {
+    min-height: 112px;
+  }
+  .offer-copy {
+    font-size: var(--type-caption-size);
+    line-height: var(--type-caption-line);
+  }
+  .offer-copy strong {
+    font-size: var(--type-section-size);
+    line-height: var(--type-section-line);
+  }
+  .offer-art {
+    margin-right: 0;
+  }
+}
+@container (min-width: 32rem) {
+  .benefits {
+    --offer-edge: var(--space-40);
+  }
+  .benefits .offer-link {
+    grid-template-columns: 48% 52%;
+    min-height: 136px;
+  }
+  .offer-art {
+    margin-right: var(--space-24);
+    margin-bottom: calc(-1 * var(--space-32));
+  }
+  .offer-copy strong {
+    font-size: var(--type-display-size);
+    line-height: var(--type-display-line);
+  }
+  .offer-copy {
+    font-size: var(--type-body-size);
+    line-height: var(--type-body-line);
+  }
+  .offer-controls {
+    justify-content: flex-start;
+  }
+  .offer-controls button {
+    font-size: var(--type-secondary-size);
+  }
+}
+@container (min-width: 52rem) {
+  .benefits {
+    --offer-edge: var(--space-80);
+  }
+  .benefits .offer-link {
+    min-height: 144px;
+  }
+  .offer-art {
+    margin-right: var(--space-96);
+  }
+}
+@container (max-width: 16rem) {
+  .benefits .offer-link {
+    grid-template-columns: 1fr;
+    padding-right: var(--offer-edge);
+  }
+  .offer-art {
+    height: 112px;
+  }
+  .offer-controls {
+    flex-wrap: wrap;
+  }
+}

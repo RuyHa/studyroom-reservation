@@ -1,0 +1,2357 @@
+{
+  "types": {
+    "Paging": "{cursor?:ID, limit?:Positive}",
+    "Page<T>": "{items:T[], nextCursor:ID?}",
+    "Period": "{from:Date, to:Date}",
+    "Filter": "{from?:Date, to?:Date}",
+    "Issue": "{field:Str, reason:Str}",
+    "Shortage": "{required:P, balance:P, missing:P}",
+    "Error": "{code:Str, message:Str, requestId:ID, fields?:Issue[], shortage?:Shortage, retryAfterSec?:Positive, affectedIds?:ID[]}",
+    "Account": "{id:ID, email:Email, verified:Bool, role:Role}",
+    "Role": "MEMBER | ADMIN",
+    "Session": "{account:Account}",
+    "Mail": "{accepted:Bool}",
+    "Photo": "{id:ID, url:URL}",
+    "Feature": "LAPTOP | PARTITION | GROUP",
+    "Hours": "{weekday:Positive, mode:DayMode, open:Clock?, close:Clock?, nextDay:Bool}",
+    "DayMode": "CLOSED | HOURS | ALL_DAY",
+    "Info": "{name:Str, region:Str, address:Str, lat:Num, lng:Num, facilities:Str[], guide:Str, policy:Str}",
+    "Card": "{id:ID, name:Str, region:Str, address:Str, cover:Photo?, openNow:Bool, distanceM:Num?, todayOpen?:Clock?, reviewSummary:ReviewSummary}",
+    "Branch": "Info + {id:ID, photos:Photo[], week:Hours[], closedDates:Date[], openNow:Bool}",
+    "Highlight": "{keyword:Str, count:Positive}",
+    "RatingCounts": "{1:P, 2:P, 3:P, 4:P, 5:P}",
+    "ReviewSummary": "{averageRating:Num?, reviewCount:P, ratingCounts:RatingCounts, highlights:Highlight[]}",
+    "ReviewInput": "{rating:Rating, keywords:Picks, body:ReviewText}",
+    "Review": "ReviewInput + {id:ID, nickname:Str, createdAt:Time}",
+    "PublicBranch": "Branch + {reviewSummary:ReviewSummary, recentReviews:Review[], reviewKeywords:Str[]}",
+    "ReviewStatus": "AVAILABLE | WRITTEN | UNAVAILABLE",
+    "MemberBooking": "Booking + {reviewStatus:ReviewStatus}",
+    "Seat": "{id:ID, label:Str, x:Num, y:Num, features:Feature[]}",
+    "SeatInput": "{id?:ID, label:Str, x:Num, y:Num, features:Feature[]}",
+    "Place": "Seat + {availability:Availability, matches:Bool}",
+    "Availability": "FREE | TAKEN | STOPPED",
+    "Slot": "{start:Time, end:Time}",
+    "Selection": "Slot + {branchId:ID, seatId:ID}",
+    "MapView": "Slot + {branchId:ID, seats:Place[], memberConflict:Bool, memberBookingIds?:ID[]}",
+    "Price": "{normal:P, due:P, passId:ID?, passProduct:Product?, balance:P, missing:P}",
+    "Quote": "Selection + {branchName:Str, seatLabel:Str, price:Price, quoteId:ID, expiresAt:Time}",
+    "State": "SCHEDULED | IN_USE | COMPLETED | CANCELLED | ENDED",
+    "Cause": "USER | PASS_CANCEL | CLOSURE | STOP | REFUND | NO_ALTERNATIVE",
+    "Booking": "Selection + {id:ID, branchName:Str, seatLabel:Str, status:State, passId:ID?, charged:P, refunded:P, cancellable:Bool, cancelRefund:P, cause:Cause?, changedAt:Time, endedAt:Time?, rev:Rev}",
+    "Kind": "TOPUP | BOOK | BOOK_RETURN | BUY_PASS | PASS_RETURN",
+    "Entry": "{id:ID, at:Time, kind:Kind, delta:Int, balance:P, bookingId:ID?, passId:ID?, branchId:ID?}",
+    "BookingSummary": "Slot + {branchName:Str, seatLabel:Str}",
+    "WalletEntry": "Entry + {booking?:BookingSummary, product?:Product}",
+    "Wallet": "Page<WalletEntry> + {balance:P, options:Positive[]}",
+    "Credit": "{entry:Entry, balance:P}",
+    "Scope": "BRANCH | ALL",
+    "Product": "{id:ID, scope:Scope, branchId:ID?, branchName:Str?, price:P}",
+    "PassState": "WAITING | ACTIVE | EXPIRED | CANCELLED",
+    "Pass": "{id:ID, product:Product, purchasedAt:Time, position:Positive?, status:PassState, expectedStart:Time?, startsAt:Time?, expiresAt:Time?, cancelledAt:Time?, cancellable:Bool, rev:Rev}",
+    "Purchase": "{pass:Pass, balance:P, entry:Entry}",
+    "Impact": "{previewId:ID, expiresAt:Time, allowed:Bool, refund:P, cancelIds:ID[]}",
+    "PassImpact": "Impact + {passId:ID, indirectCancelIds:ID[], remainingOrder:ID[]}",
+    "PassResult": "{pass:Pass, indirectCancelIds:ID[], cancelledIds:ID[], remainingOrder:ID[], balance:P, entry:Entry}",
+    "AdminCard": "{id:ID, name:Str, region:Str, published:Bool, openNow:Bool, rev:Rev}",
+    "Stop": "Slot + {id:ID, seatId:ID, reason:Str}",
+    "OfficeSeat": "Seat + {availability:Availability}",
+    "Office": "Branch + {published:Bool, rev:Rev, seats:OfficeSeat[], stops:Stop[]}",
+    "StopInput": "Slot + {seatId:ID, reason:Str}",
+    "OpsImpact": "Impact + {blockedIds:ID[], activeIds:ID[], pointIds:ID[], passIds:ID[]}",
+    "OpsResult": "{id:ID, cancelledIds:ID[], refunded:P, mailCount:Int, rev:Rev}",
+    "AdminBookingRow": "Booking + {memberId:ID, email:Email}",
+    "AdminBooking": "AdminBookingRow + {history:Action[]}",
+    "Action": "{id:ID, at:Time, type:ActionType, actorId:ID?, fromSeatId:ID?, toSeatId:ID?, reason:Str?}",
+    "ActionType": "CREATE | CANCEL | MOVE | REFUND | END",
+    "Candidate": "{seatId:ID, label:Str, availability:Availability}",
+    "Return": "{id:ID, at:Time, amount:Positive, manual:Bool, reason:Str?, operatorId:ID?, operatorName:Str?}",
+    "Returns": "{bookingId:ID, charged:P, refunded:P, remaining:P, items:Return[]}",
+    "RefundResult": "{booking:AdminBooking, record:Return, remaining:P}",
+    "Stats": "{branchId:ID, branchName:Str, from:Date, to:Date, bookings:Int, used:Int, cancelled:Int, usedMinutes:Num, availableMinutes:Int, utilization:Num?}",
+    "Totals": "{booked:P, returned:P, net:Int, topup:P, passBought:P, passReturned:P}",
+    "Breakdown": "Totals + {label:Str, branchId:ID?, memberId:ID?}",
+    "Report": "{total:Totals, groups:Breakdown[]}",
+    "AdminEntry": "Entry + {memberId:ID, email:Email}",
+    "MemberRow": "{memberId:ID, email:Email, bookings:Int, used:Int, spent:P, returned:P}",
+    "MemberDetail": "MemberRow + {verified:Bool, balance:P, passCount:Int}",
+    "Purpose": "VERIFY | RESET",
+    "Tab": "OPEN | HISTORY",
+    "Unit": "DAY | WEEK | MONTH",
+    "Group": "BRANCH | MEMBER",
+    "MailKind": "BOOKING | VERIFY | RESET",
+    "MailFailure": "{id:ID, kind:MailKind, failedAt:Time, attempts:Positive, rev:Rev, resendable:Bool}"
+  },
+  "ops": [
+    {
+      "id": "H01",
+      "title": "회원가입",
+      "role": "공개",
+      "key": false,
+      "method": "POST",
+      "path": "/api/v1/accounts",
+      "query": "—",
+      "body": "{email:Email, password:Str, terms:Bool, privacy:Bool}",
+      "status": 202,
+      "output": "Mail",
+      "errors": "422 CONSENT_REQUIRED, WEAK_PASSWORD",
+      "description": "이메일·암호와 두 동의 true를 확인한다. 확인 암호는 화면에서만 대조한다. 신규 미인증 MEMBER와 메일 접수를 함께 기록하고 기존 계정을 변경하지 않는다. 동의·암호 오류는 해당 값을 수정하고 접수 후 U07로 간다.",
+      "input": {
+        "email": "member@example.com",
+        "password": "Example-only!2027",
+        "terms": true,
+        "privacy": true
+      },
+      "example": {
+        "accepted": true
+      }
+    },
+    {
+      "id": "H02",
+      "title": "인증 완료",
+      "role": "공개",
+      "key": false,
+      "method": "POST",
+      "path": "/api/v1/email-verifications/confirm",
+      "query": "—",
+      "body": "{token:ID}",
+      "status": 204,
+      "output": "",
+      "errors": "410 LINK_INVALID",
+      "description": "VERIFY 목적의 유효 토큰을 한 번 소비해 인증 완료 처리한다. 무효·사용·교체·만료 시 H03으로 돌아간다. 성공 후 H05로 이동한다.",
+      "input": {
+        "token": "exampleToken"
+      }
+    },
+    {
+      "id": "H03",
+      "title": "인증 메일 재발송",
+      "role": "공개",
+      "key": false,
+      "method": "POST",
+      "path": "/api/v1/email-verifications",
+      "query": "—",
+      "body": "{email:Email}",
+      "status": 202,
+      "output": "Mail",
+      "errors": "없음",
+      "description": "본인이 요청한 주소의 미인증 계정에만 새 링크를 발급하고 이전 링크를 폐기한다. 주소가 없으면 다시 입력받는다. 제한 후 명시적으로 재요청한다.",
+      "input": {
+        "email": "member@example.com"
+      },
+      "example": {
+        "accepted": true
+      }
+    },
+    {
+      "id": "H04",
+      "title": "링크 사전 검사",
+      "role": "공개",
+      "key": false,
+      "method": "POST",
+      "path": "/api/v1/account-links/check",
+      "query": "—",
+      "body": "{token:ID, purpose:Purpose}",
+      "status": 200,
+      "output": "{expiresAt:Time}",
+      "errors": "410 LINK_INVALID",
+      "description": "VERIFY 또는 RESET 목적과 기한을 소비 없이 검사한다. U24 진입은 RESET으로 확인하고 무효 시 H08로 복구한다. U07은 H02를 바로 쓴다.",
+      "input": {
+        "token": "exampleToken",
+        "purpose": "RESET"
+      },
+      "example": {
+        "expiresAt": "2026-12-27T10:05:00+09:00"
+      }
+    },
+    {
+      "id": "H05",
+      "title": "로그인",
+      "role": "공개",
+      "key": false,
+      "method": "POST",
+      "path": "/api/v1/sessions",
+      "query": "—",
+      "body": "{email:Email, password:Str, target:Role}",
+      "status": 200,
+      "output": "Session",
+      "errors": "401 BAD_CREDENTIALS, 403 EMAIL_UNVERIFIED, FORBIDDEN",
+      "description": "자격 불일치는 이메일·암호 통합 안내, 암호 일치 후 미인증은 H03, 실제 역할과 target 불일치는 접근 종료다. 성공 시 §2.2 쿠키와 account를 준다. 유실 시 H06으로 주체를 확인한다. 회원은 저장한 내부 목적지·선택 지점으로 복귀한다.",
+      "input": {
+        "email": "member@example.com",
+        "password": "Example-only!2027",
+        "target": "MEMBER"
+      },
+      "example": {
+        "account": {
+          "id": "u1",
+          "email": "member@example.com",
+          "verified": true,
+          "role": "MEMBER"
+        }
+      }
+    },
+    {
+      "id": "H06",
+      "title": "내 계정",
+      "role": "세션",
+      "key": false,
+      "method": "GET",
+      "path": "/api/v1/session",
+      "query": "—",
+      "body": "—",
+      "status": 200,
+      "output": "Account",
+      "errors": "없음",
+      "description": "계정 자체를 반환한다. 공개 화면의 401은 비회원으로 처리한다. 관리자 진입 시 ADMIN 확인 전 자료를 노출하지 않는다.",
+      "example": {
+        "id": "u1",
+        "email": "member@example.com",
+        "verified": true,
+        "role": "MEMBER"
+      }
+    },
+    {
+      "id": "H07",
+      "title": "로그아웃",
+      "role": "세션",
+      "key": false,
+      "method": "DELETE",
+      "path": "/api/v1/session",
+      "query": "—",
+      "body": "—",
+      "status": 204,
+      "output": "",
+      "errors": "없음",
+      "description": "현재 세션을 폐기하고 쿠키를 삭제한다. 204 또는 이미 만료된 401에서 U13과 개인 캐시를 비운다."
+    },
+    {
+      "id": "H08",
+      "title": "재설정 메일",
+      "role": "공개",
+      "key": false,
+      "method": "POST",
+      "path": "/api/v1/password-resets",
+      "query": "—",
+      "body": "{email:Email}",
+      "status": 202,
+      "output": "Mail",
+      "errors": "없음",
+      "description": "본인이 입력한 이메일로 요청하며 인증된 계정만 새 링크를 받는다. 접수 결과로 가입 여부를 알리지 않는다. 링크 무효 시 본인이 다시 요청한다.",
+      "input": {
+        "email": "member@example.com"
+      },
+      "example": {
+        "accepted": true
+      }
+    },
+    {
+      "id": "H09",
+      "title": "비밀번호 변경",
+      "role": "공개",
+      "key": false,
+      "method": "POST",
+      "path": "/api/v1/password-resets/confirm",
+      "query": "—",
+      "body": "{token:ID, password:Str}",
+      "status": 204,
+      "output": "",
+      "errors": "410 LINK_INVALID, 422 WEAK_PASSWORD",
+      "description": "RESET 재검사 후 새 암호 저장·링크 소비·기존 세션 전부 폐기를 함께 처리한다. 약한 암호는 수정하고 무효 링크는 H08, 완료 또는 결과 유실은 새 암호 H05로 확인한다.",
+      "input": {
+        "token": "exampleToken",
+        "password": "Example-only!2027"
+      }
+    },
+    {
+      "id": "B01",
+      "title": "지점 탐색",
+      "role": "공개",
+      "key": false,
+      "method": "GET",
+      "path": "/api/v1/branches",
+      "query": "Paging + {region?:Str, q?:Str, lat?:Num, lng?:Num}",
+      "body": "—",
+      "status": 200,
+      "output": "Page<Card> + {regions:Str[]}",
+      "errors": "없음",
+      "description": "공개 지점만 지역과 지점명 부분 검색으로 거른다. lat/lng는 위도 −90~90도·경도 −180~180도 쌍이다. 한쪽만 보내면 400이다. 허용 시 거리·이름·ID순, 거절 시 이름·ID순이다. distanceM은 0 이상 미터 또는 위치가 없으면 null이다. regions는 필터와 무관한 공개 지역 전체다. todayOpen은 서울 기준 오늘 개점 시각이며 휴무면 null이다. 전날부터 영업 중이면 openNow가 우선한다. 빈 결과면 조건을 바꾼다.",
+      "example": {
+        "items": [
+          {
+            "id": "b1",
+            "name": "강남점",
+            "region": "서울",
+            "address": "서울 강남구 테헤란로 일대 (역삼동)",
+            "cover": {
+              "id": "img1",
+              "url": "https://example.com/1.jpg"
+            },
+            "openNow": true,
+            "distanceM": null,
+            "todayOpen": "00:00",
+            "reviewSummary": {
+              "averageRating": 5,
+              "reviewCount": 1,
+              "ratingCounts": {
+                "1": 0,
+                "2": 0,
+                "3": 0,
+                "4": 0,
+                "5": 1
+              },
+              "highlights": [
+                {
+                  "keyword": "집중되는 칸막이",
+                  "count": 1
+                }
+              ]
+            }
+          }
+        ],
+        "nextCursor": null,
+        "regions": [
+          "서울"
+        ]
+      }
+    },
+    {
+      "id": "B02",
+      "title": "지점 상세",
+      "role": "공개",
+      "key": false,
+      "method": "GET",
+      "path": "/api/v1/branches/{branchId}",
+      "query": "—",
+      "body": "—",
+      "status": 200,
+      "output": "PublicBranch",
+      "errors": "404 NOT_FOUND",
+      "description": "공개 지점의 첫 사진이 대표다. closedDates는 오늘부터 예정된 임시 휴무 전체다. 사진 전환은 로컬이고 배치는 R01까지 노출하지 않는다. 비공개면 B01로 돌아간다.",
+      "example": {
+        "name": "강남점",
+        "region": "서울",
+        "address": "서울 강남구 테헤란로 일대 (역삼동)",
+        "lat": 37.5,
+        "lng": 127.03,
+        "facilities": [
+          "Wi-Fi"
+        ],
+        "guide": "지정 좌석 이용",
+        "policy": "시작 전 취소 가능",
+        "id": "b1",
+        "photos": [
+          {
+            "id": "img1",
+            "url": "https://example.com/1.jpg"
+          }
+        ],
+        "week": [
+          {
+            "weekday": 1,
+            "mode": "ALL_DAY",
+            "open": "00:00",
+            "close": "00:00",
+            "nextDay": true
+          },
+          {
+            "weekday": 2,
+            "mode": "ALL_DAY",
+            "open": "00:00",
+            "close": "00:00",
+            "nextDay": true
+          },
+          {
+            "weekday": 3,
+            "mode": "ALL_DAY",
+            "open": "00:00",
+            "close": "00:00",
+            "nextDay": true
+          },
+          {
+            "weekday": 4,
+            "mode": "ALL_DAY",
+            "open": "00:00",
+            "close": "00:00",
+            "nextDay": true
+          },
+          {
+            "weekday": 5,
+            "mode": "ALL_DAY",
+            "open": "00:00",
+            "close": "00:00",
+            "nextDay": true
+          },
+          {
+            "weekday": 6,
+            "mode": "ALL_DAY",
+            "open": "00:00",
+            "close": "00:00",
+            "nextDay": true
+          },
+          {
+            "weekday": 7,
+            "mode": "ALL_DAY",
+            "open": "00:00",
+            "close": "00:00",
+            "nextDay": true
+          }
+        ],
+        "closedDates": [],
+        "openNow": true,
+        "reviewSummary": {
+          "averageRating": 5,
+          "reviewCount": 1,
+          "ratingCounts": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 1
+          },
+          "highlights": [
+            {
+              "keyword": "집중되는 칸막이",
+              "count": 1
+            }
+          ]
+        },
+        "recentReviews": [
+          {
+            "id": "rv1",
+            "rating": 5,
+            "keywords": [
+              "집중되는 칸막이"
+            ],
+            "nickname": "배나무",
+            "body": "앞쪽 칸막이 덕분에 기출 한 회를 다 풀었어요.",
+            "createdAt": "2026-12-25T11:28:05+09:00"
+          }
+        ],
+        "reviewKeywords": [
+          "집중되는 칸막이",
+          "안정적인 Wi-Fi"
+        ]
+      }
+    },
+    {
+      "id": "B03",
+      "title": "지점 후기 더보기",
+      "role": "공개",
+      "key": false,
+      "method": "GET",
+      "path": "/api/v1/branches/{branchId}/reviews",
+      "query": "{cursor?:ID, limit?:ReviewLimit}",
+      "body": "—",
+      "status": 200,
+      "output": "Page<Review>",
+      "errors": "404 NOT_FOUND",
+      "description": "공개 지점만 최신순으로 읽는다. 기본 10개, 1~30개. 최초 커서 생략 시 미리보기를 교체하고 이후 nextCursor로 이어 붙인다. 다른 지점의 커서나 변조된 커서는 400이다.",
+      "example": {
+        "items": [
+          {
+            "id": "rv1",
+            "rating": 5,
+            "keywords": [
+              "집중되는 칸막이"
+            ],
+            "nickname": "배나무",
+            "body": "앞쪽 칸막이 덕분에 기출 한 회를 다 풀었어요.",
+            "createdAt": "2026-12-25T11:28:05+09:00"
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    {
+      "id": "R01",
+      "title": "예약 가능 배치도",
+      "role": "회원",
+      "key": false,
+      "method": "GET",
+      "path": "/api/v1/branches/{branchId}/availability",
+      "query": "Slot + {feature?:Feature}",
+      "body": "—",
+      "status": 200,
+      "output": "MapView",
+      "errors": "404 NOT_FOUND, 422 INVALID_TIME, OUTSIDE_WINDOW, TOO_LONG, 409 CLOSED",
+      "description": "§3.2를 적용하고 단일 feature 또는 생략(전체)으로 모든 좌석을 전송한다. 중지·점유·빈자리 순서로 판정하고 matches는 필터 일치 여부다. 200 memberConflict=true이면 선택을 막고 memberBookingIds로 본인의 겹친 예약만 안내한다. FREE이고 일치하며 본인 무충돌인 한 석만 선택한다. 필터 변경은 재조회, 시간 변경은 기존 선택·견적 폐기 후 재조회다.",
+      "example": {
+        "start": "2026-12-28T10:00:00+09:00",
+        "end": "2026-12-28T11:30:00+09:00",
+        "branchId": "b1",
+        "seats": [
+          {
+            "id": "s1",
+            "label": "A1",
+            "x": 0.25,
+            "y": 0.4,
+            "features": [
+              "LAPTOP",
+              "PARTITION"
+            ],
+            "availability": "FREE",
+            "matches": true
+          },
+          {
+            "id": "s2",
+            "label": "A2",
+            "x": 0.55,
+            "y": 0.4,
+            "features": [
+              "GROUP"
+            ],
+            "availability": "STOPPED",
+            "matches": false
+          }
+        ],
+        "memberConflict": false,
+        "memberBookingIds": []
+      }
+    },
+    {
+      "id": "R02",
+      "title": "예약 견적",
+      "role": "회원",
+      "key": false,
+      "method": "POST",
+      "path": "/api/v1/reservation-quotes",
+      "query": "—",
+      "body": "Selection",
+      "status": 200,
+      "output": "Quote",
+      "errors": "404 NOT_FOUND, 422 INVALID_TIME, OUTSIDE_WINDOW, TOO_LONG, 409 CLOSED, SEAT_CONFLICT, MEMBER_CONFLICT, SEAT_STOPPED, PASS_CONFLICT",
+      "description": "회원·지점·좌석 귀속, 시간·중복·권 순서와 잔액을 확인한다. §3.3의 견적만 발급하고 차감하지 않는다. 부족은 200 missing으로 U26, 충돌은 U25 또는 R05 영향 확인으로 보낸다.",
+      "input": {
+        "start": "2026-12-28T10:00:00+09:00",
+        "end": "2026-12-28T11:30:00+09:00",
+        "branchId": "b1",
+        "seatId": "s1"
+      },
+      "example": {
+        "start": "2026-12-28T10:00:00+09:00",
+        "end": "2026-12-28T11:30:00+09:00",
+        "branchId": "b1",
+        "seatId": "s1",
+        "branchName": "강남점",
+        "seatLabel": "A1",
+        "price": {
+          "normal": 8000,
+          "due": 8000,
+          "passId": null,
+          "balance": 30000,
+          "missing": 0,
+          "passProduct": null
+        },
+        "quoteId": "q1",
+        "expiresAt": "2026-12-27T10:15:00+09:00"
+      }
+    },
+    {
+      "id": "R03",
+      "title": "예약 확정",
+      "role": "회원",
+      "key": true,
+      "method": "POST",
+      "path": "/api/v1/reservations",
+      "query": "—",
+      "body": "{quoteId:ID}",
+      "status": 201,
+      "output": "Booking",
+      "errors": "404 NOT_FOUND, 422 INVALID_TIME, OUTSIDE_WINDOW, TOO_LONG, 409 CLOSED, SEAT_CONFLICT, MEMBER_CONFLICT, SEAT_STOPPED, PASS_CONFLICT, STALE, INSUFFICIENT_POINTS",
+      "description": "본인 quoteId만 받고 §3.2~3.5를 최종 검증한다. 견적 소비·예약·점유·일반 차감과 거래 또는 권 연결과 예정 기간을 함께 저장한다. 성공 시 U09와 W01·P04를 갱신한다. 거절이 확정된 경우만 미차감을 안내하고 유실은 U27에서 확인한다.",
+      "input": {
+        "quoteId": "q1"
+      },
+      "example": {
+        "start": "2026-12-28T10:00:00+09:00",
+        "end": "2026-12-28T11:30:00+09:00",
+        "branchId": "b1",
+        "seatId": "s1",
+        "branchName": "강남점",
+        "seatLabel": "A1",
+        "id": "r1",
+        "status": "SCHEDULED",
+        "passId": null,
+        "charged": 8000,
+        "refunded": 0,
+        "cancellable": true,
+        "cancelRefund": 8000,
+        "cause": null,
+        "changedAt": "2026-12-27T10:00:00+09:00",
+        "endedAt": null,
+        "rev": "v1"
+      }
+    },
+    {
+      "id": "R04",
+      "title": "내 예약",
+      "role": "회원",
+      "key": false,
+      "method": "GET",
+      "path": "/api/v1/me/reservations",
+      "query": "Paging + {tab?:Tab, passId?:ID}",
+      "body": "—",
+      "status": 200,
+      "output": "Page<MemberBooking>",
+      "errors": "404 NOT_FOUND",
+      "description": "OPEN은 예정·이용 중 시작 오름차순, HISTORY는 완료·취소·조기 종료 시작 내림차순이다. 생략은 전체, passId는 본인 구매만 받는다. U13은 첫 SCHEDULED까지 순회한다. 없는 권이면 P04로 복귀한다.",
+      "example": {
+        "items": [
+          {
+            "start": "2026-12-28T10:00:00+09:00",
+            "end": "2026-12-28T11:30:00+09:00",
+            "branchId": "b1",
+            "seatId": "s1",
+            "branchName": "강남점",
+            "seatLabel": "A1",
+            "id": "r1",
+            "status": "SCHEDULED",
+            "passId": null,
+            "charged": 8000,
+            "refunded": 0,
+            "cancellable": true,
+            "cancelRefund": 8000,
+            "cause": null,
+            "changedAt": "2026-12-27T10:00:00+09:00",
+            "endedAt": null,
+            "rev": "v1",
+            "reviewStatus": "UNAVAILABLE"
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    {
+      "id": "R05",
+      "title": "내 예약 상세",
+      "role": "회원",
+      "key": false,
+      "method": "GET",
+      "path": "/api/v1/me/reservations/{bookingId}",
+      "query": "—",
+      "body": "—",
+      "status": 200,
+      "output": "MemberBooking",
+      "errors": "404 NOT_FOUND",
+      "description": "본인 예약의 상태·취소 가능 여부와 예상 반환액을 반환한다. 내부 사유를 노출하지 않는다. 시작 경계에서 갱신하고 대상이 없으면 R04로 돌아간다.",
+      "example": {
+        "start": "2026-12-28T10:00:00+09:00",
+        "end": "2026-12-28T11:30:00+09:00",
+        "branchId": "b1",
+        "seatId": "s1",
+        "branchName": "강남점",
+        "seatLabel": "A1",
+        "id": "r1",
+        "status": "SCHEDULED",
+        "passId": null,
+        "charged": 8000,
+        "refunded": 0,
+        "cancellable": true,
+        "cancelRefund": 8000,
+        "cause": null,
+        "changedAt": "2026-12-27T10:00:00+09:00",
+        "endedAt": null,
+        "rev": "v1",
+        "reviewStatus": "UNAVAILABLE"
+      }
+    },
+    {
+      "id": "R06",
+      "title": "예약 취소",
+      "role": "회원",
+      "key": true,
+      "method": "POST",
+      "path": "/api/v1/me/reservations/{bookingId}/cancel",
+      "query": "—",
+      "body": "{rev:Rev}",
+      "status": 200,
+      "output": "Booking",
+      "errors": "404 NOT_FOUND, 409 STALE, NOT_CANCELLABLE, PASS_CONFLICT",
+      "description": "본인 확인 팝업 후 최신 rev와 시작 전 여부를 검사한다. 취소·점유 해제와 일반 전액 반환 또는 권 무차감·순서 재계산을 함께 처리한다. 시작·버전 변경 시 R05, 연쇄 충돌 시 §3.5를 따른다. 성공하면 HISTORY와 완료 안내·W01·P04를 갱신한다.",
+      "input": {
+        "rev": "v1"
+      },
+      "example": {
+        "start": "2026-12-28T10:00:00+09:00",
+        "end": "2026-12-28T11:30:00+09:00",
+        "branchId": "b1",
+        "seatId": "s1",
+        "branchName": "강남점",
+        "seatLabel": "A1",
+        "id": "r1",
+        "status": "CANCELLED",
+        "passId": null,
+        "charged": 8000,
+        "refunded": 8000,
+        "cancellable": false,
+        "cancelRefund": 0,
+        "cause": "USER",
+        "changedAt": "2026-12-27T10:01:00+09:00",
+        "endedAt": null,
+        "rev": "v2"
+      }
+    },
+    {
+      "id": "R07",
+      "title": "이용 후기 작성",
+      "role": "회원",
+      "key": true,
+      "method": "POST",
+      "path": "/api/v1/me/reservations/{bookingId}/review",
+      "query": "—",
+      "body": "ReviewInput",
+      "status": 201,
+      "output": "{review:Review, reviewSummary:ReviewSummary}",
+      "errors": "404 NOT_FOUND, 409 REVIEW_ALREADY_EXISTS, REVIEW_NOT_ELIGIBLE, 422 INVALID_REVIEW",
+      "description": "허용 Origin과 세션이 필요하다. 공개 지점 본인 COMPLETED 예약당 한 번. 별점은 정수 1~5, 키워드는 B02 선택지 중 0~3개 중복 없이, 본문은 앞뒤 공백 제거 후 1~1000자다. 별명과 시각은 서버가 생성한다. 성공 후 B01·B02·R04·R05를 새로 조회한다.",
+      "input": {
+        "rating": 5,
+        "keywords": [
+          "집중되는 칸막이"
+        ],
+        "body": "앞쪽 칸막이 덕분에 기출 한 회를 다 풀었어요."
+      },
+      "example": {
+        "review": {
+          "id": "rv1",
+          "rating": 5,
+          "keywords": [
+            "집중되는 칸막이"
+          ],
+          "nickname": "배나무",
+          "body": "앞쪽 칸막이 덕분에 기출 한 회를 다 풀었어요.",
+          "createdAt": "2026-12-25T11:28:05+09:00"
+        },
+        "reviewSummary": {
+          "averageRating": 5,
+          "reviewCount": 1,
+          "ratingCounts": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 1
+          },
+          "highlights": [
+            {
+              "keyword": "집중되는 칸막이",
+              "count": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "W01",
+      "title": "잔액과 거래",
+      "role": "회원",
+      "key": false,
+      "method": "GET",
+      "path": "/api/v1/me/wallet",
+      "query": "Paging + {kind?:Kind}",
+      "body": "—",
+      "status": 200,
+      "output": "Wallet",
+      "errors": "없음",
+      "description": "유형 필터와 무관하게 현재 잔액·네 충전액을 준다. 거래는 최신순이다. 본인의 예약 거래에는 booking으로 현재 예약의 지점·좌석·시간을, 구매·반환 거래에는 product로 구매 당시 상품을 제공한다. 빈 내역과 실패를 구분하고 필터 변경 시 처음부터 읽는다.",
+      "example": {
+        "items": [
+          {
+            "id": "e1",
+            "at": "2026-12-27T10:00:00+09:00",
+            "kind": "TOPUP",
+            "delta": 30000,
+            "balance": 30000,
+            "bookingId": null,
+            "passId": null,
+            "branchId": null
+          }
+        ],
+        "nextCursor": null,
+        "balance": 30000,
+        "options": [
+          10000,
+          30000,
+          50000,
+          100000
+        ]
+      }
+    },
+    {
+      "id": "W02",
+      "title": "모의 충전",
+      "role": "회원",
+      "key": true,
+      "method": "POST",
+      "path": "/api/v1/me/topups",
+      "query": "—",
+      "body": "{amount:Positive}",
+      "status": 201,
+      "output": "Credit",
+      "errors": "422 INVALID_AMOUNT",
+      "description": "options 중 하나를 골라 모의 충전한다. 다른 금액은 다시 선택한다. 잔액과 원장 한 건을 함께 반영하고 W01 갱신 후 R02 또는 P02에서 다시 확인한다. 자동 확정하지 않는다.",
+      "input": {
+        "amount": 30000
+      },
+      "example": {
+        "entry": {
+          "id": "e1",
+          "at": "2026-12-27T10:00:00+09:00",
+          "kind": "TOPUP",
+          "delta": 30000,
+          "balance": 30000,
+          "bookingId": null,
+          "passId": null,
+          "branchId": null
+        },
+        "balance": 30000
+      }
+    },
+    {
+      "id": "P01",
+      "title": "상품 목록",
+      "role": "회원",
+      "key": false,
+      "method": "GET",
+      "path": "/api/v1/pass-products",
+      "query": "Paging + {branchId?:ID}",
+      "body": "—",
+      "status": 200,
+      "output": "Page<Product>",
+      "errors": "404 NOT_FOUND",
+      "description": "판매 상품 목록이다. 지점을 지정하면 해당 지점권과 전 지점권을 같이 읽는다. 없는 지점은 B01에서 다시 고른다.",
+      "example": {
+        "items": [
+          {
+            "id": "pr1",
+            "scope": "BRANCH",
+            "branchId": "b1",
+            "branchName": "강남점",
+            "price": 150000
+          },
+          {
+            "id": "pr2",
+            "scope": "ALL",
+            "branchId": null,
+            "branchName": null,
+            "price": 200000
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    {
+      "id": "P02",
+      "title": "상품 상세",
+      "role": "회원",
+      "key": false,
+      "method": "GET",
+      "path": "/api/v1/pass-products/{productId}",
+      "query": "—",
+      "body": "—",
+      "status": 200,
+      "output": "Product",
+      "errors": "404 NOT_FOUND",
+      "description": "판매 가능한 상품만 준다. 지점명 월간 무제한 또는 전 지점 무제한 명칭과 첫 이용부터 한 달·예약 필수·추가 차감 없음·개시 전 취소 규정을 표시한다. 판매 종료는 P01로 복귀한다.",
+      "example": {
+        "id": "pr1",
+        "scope": "BRANCH",
+        "branchId": "b1",
+        "branchName": "강남점",
+        "price": 150000
+      }
+    },
+    {
+      "id": "P03",
+      "title": "구매",
+      "role": "회원",
+      "key": true,
+      "method": "POST",
+      "path": "/api/v1/me/passes",
+      "query": "—",
+      "body": "{productId:ID, expectedPrice:P}",
+      "status": 201,
+      "output": "Purchase",
+      "errors": "404 NOT_FOUND, 409 STALE, INSUFFICIENT_POINTS",
+      "description": "expectedPrice와 서버 가격을 비교한다. 가격 변경 시 P02 재동의, 부족 시 W02 후 P02·W01 재확인이다. 차감·구매·거래·대기 순번을 함께 저장하고 P04·W01을 갱신한다.",
+      "input": {
+        "productId": "pr1",
+        "expectedPrice": 150000
+      },
+      "example": {
+        "pass": {
+          "id": "p1",
+          "product": {
+            "id": "pr1",
+            "scope": "BRANCH",
+            "branchId": "b1",
+            "branchName": "강남점",
+            "price": 150000
+          },
+          "purchasedAt": "2026-12-27T10:00:00+09:00",
+          "position": 1,
+          "status": "WAITING",
+          "expectedStart": null,
+          "startsAt": null,
+          "expiresAt": null,
+          "cancelledAt": null,
+          "cancellable": true,
+          "rev": "v1"
+        },
+        "balance": 50000,
+        "entry": {
+          "id": "e2",
+          "at": "2026-12-27T10:00:00+09:00",
+          "kind": "BUY_PASS",
+          "delta": -150000,
+          "balance": 50000,
+          "bookingId": null,
+          "passId": "p1",
+          "branchId": "b1"
+        }
+      }
+    },
+    {
+      "id": "P04",
+      "title": "내 이용권",
+      "role": "회원",
+      "key": false,
+      "method": "GET",
+      "path": "/api/v1/me/passes",
+      "query": "Paging + {status?:PassState}",
+      "body": "—",
+      "status": 200,
+      "output": "Page<Pass>",
+      "errors": "없음",
+      "description": "본인 구매 전체 또는 지정 상태를 조회한다. 활성·대기는 position순, 나머지는 구매 최신순이다. 예상일로 실제 만료를 표시하지 않는다. 연결 예약은 R04 passId로 확인한다.",
+      "example": {
+        "items": [
+          {
+            "id": "p1",
+            "product": {
+              "id": "pr1",
+              "scope": "BRANCH",
+              "branchId": "b1",
+              "branchName": "강남점",
+              "price": 150000
+            },
+            "purchasedAt": "2026-12-27T10:00:00+09:00",
+            "position": 1,
+            "status": "WAITING",
+            "expectedStart": "2026-12-28T10:00:00+09:00",
+            "startsAt": null,
+            "expiresAt": null,
+            "cancelledAt": null,
+            "cancellable": true,
+            "rev": "v1"
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    {
+      "id": "P05",
+      "title": "취소 영향",
+      "role": "회원",
+      "key": false,
+      "method": "POST",
+      "path": "/api/v1/me/passes/{passId}/cancel-preview",
+      "query": "—",
+      "body": "—",
+      "status": 200,
+      "output": "PassImpact",
+      "errors": "404 NOT_FOUND, 409 NOT_CANCELLABLE",
+      "description": "본인 미개시 구매만 §3.5대로 계산한다. 직접·간접 목록과 구매 반환액·남는 순번·기한을 확인한다. 간접 취소 대상은 별도 동의 후 함께 취소한다. 이미 개시했으면 P04를 갱신한다.",
+      "example": {
+        "previewId": "pc1",
+        "expiresAt": "2026-12-27T10:15:00+09:00",
+        "allowed": true,
+        "refund": 150000,
+        "cancelIds": [
+          "r2"
+        ],
+        "passId": "p1",
+        "remainingOrder": [],
+        "indirectCancelIds": []
+      }
+    },
+    {
+      "id": "P06",
+      "title": "구매 취소",
+      "role": "회원",
+      "key": true,
+      "method": "POST",
+      "path": "/api/v1/me/passes/{passId}/cancel",
+      "query": "—",
+      "body": "{previewId:ID, confirmedIndirectIds:ID[]}",
+      "status": 200,
+      "output": "PassResult",
+      "errors": "404 NOT_FOUND, 409 STALE, NOT_CANCELLABLE, PASS_CONFLICT",
+      "description": "§3.5의 명시적 동의와 동일한 직간접 대상·순번·재연결·금액·기한을 재검사한다. 직접만 있어도 confirmedIndirectIds=[] 필수다. 변경은 P05부터 재동의, 개시는 P04, 연쇄 보류는 R04·P04 후 P05 갱신이다. 성공 후 W01도 갱신한다.",
+      "input": {
+        "previewId": "pc1",
+        "confirmedIndirectIds": []
+      },
+      "example": {
+        "pass": {
+          "id": "p1",
+          "product": {
+            "id": "pr1",
+            "scope": "BRANCH",
+            "branchId": "b1",
+            "branchName": "강남점",
+            "price": 150000
+          },
+          "purchasedAt": "2026-12-27T10:00:00+09:00",
+          "position": null,
+          "status": "CANCELLED",
+          "expectedStart": null,
+          "startsAt": null,
+          "expiresAt": null,
+          "cancelledAt": "2026-12-27T10:00:00+09:00",
+          "cancellable": false,
+          "rev": "v2"
+        },
+        "cancelledIds": [
+          "r2"
+        ],
+        "remainingOrder": [],
+        "balance": 200000,
+        "entry": {
+          "id": "e3",
+          "at": "2026-12-27T10:00:00+09:00",
+          "kind": "PASS_RETURN",
+          "delta": 150000,
+          "balance": 200000,
+          "bookingId": null,
+          "passId": "p1",
+          "branchId": "b1"
+        },
+        "indirectCancelIds": []
+      }
+    },
+    {
+      "id": "G01",
+      "title": "지점 관리 목록",
+      "role": "관리자",
+      "key": false,
+      "method": "GET",
+      "path": "/api/v1/admin/branches",
+      "query": "Paging + {q?:Str}",
+      "body": "—",
+      "status": 200,
+      "output": "Page<AdminCard>",
+      "errors": "없음",
+      "description": "비공개를 포함한 지점명 부분 검색이다. 공개 상태와 영업 중을 별도 표시한다. 결과가 없으면 검색어를 바꾼다.",
+      "example": {
+        "items": [
+          {
+            "id": "b1",
+            "name": "강남점",
+            "region": "서울",
+            "published": true,
+            "openNow": true,
+            "rev": "v1"
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    {
+      "id": "G02",
+      "title": "지점 추가",
+      "role": "관리자",
+      "key": true,
+      "method": "POST",
+      "path": "/api/v1/admin/branches",
+      "query": "—",
+      "body": "Info",
+      "status": 201,
+      "output": "Office",
+      "errors": "422 INVALID_BRANCH",
+      "description": "지역·좌표·안내·정책을 포함한 Info를 검사한다. 좌표 범위는 B01과 같고 시설 없음은 []다. 비공개·전 요일 휴무·빈 배치와 사진으로 만든다. 오류 필드를 수정하고 후속 실패는 생성된 지점 ID로 재개한다.",
+      "input": {
+        "name": "강남점",
+        "region": "서울",
+        "address": "서울 강남구 예시로 1",
+        "lat": 37.5,
+        "lng": 127.03,
+        "facilities": [
+          "Wi-Fi"
+        ],
+        "guide": "지정 좌석 이용",
+        "policy": "시작 전 취소 가능"
+      },
+      "example": {
+        "name": "강남점",
+        "region": "서울",
+        "address": "서울 강남구 예시로 1",
+        "lat": 37.5,
+        "lng": 127.03,
+        "facilities": [
+          "Wi-Fi"
+        ],
+        "guide": "지정 좌석 이용",
+        "policy": "시작 전 취소 가능",
+        "id": "b1",
+        "photos": [],
+        "week": [
+          {
+            "weekday": 1,
+            "mode": "CLOSED",
+            "open": null,
+            "close": null,
+            "nextDay": false
+          },
+          {
+            "weekday": 2,
+            "mode": "CLOSED",
+            "open": null,
+            "close": null,
+            "nextDay": false
+          },
+          {
+            "weekday": 3,
+            "mode": "CLOSED",
+            "open": null,
+            "close": null,
+            "nextDay": false
+          },
+          {
+            "weekday": 4,
+            "mode": "CLOSED",
+            "open": null,
+            "close": null,
+            "nextDay": false
+          },
+          {
+            "weekday": 5,
+            "mode": "CLOSED",
+            "open": null,
+            "close": null,
+            "nextDay": false
+          },
+          {
+            "weekday": 6,
+            "mode": "CLOSED",
+            "open": null,
+            "close": null,
+            "nextDay": false
+          },
+          {
+            "weekday": 7,
+            "mode": "CLOSED",
+            "open": null,
+            "close": null,
+            "nextDay": false
+          }
+        ],
+        "closedDates": [],
+        "openNow": false,
+        "published": false,
+        "rev": "v1",
+        "seats": [],
+        "stops": []
+      }
+    },
+    {
+      "id": "G03",
+      "title": "사진 등록",
+      "role": "관리자",
+      "key": true,
+      "method": "POST",
+      "path": "/api/v1/admin/branches/{branchId}/photos",
+      "query": "—",
+      "body": "{file:Binary}",
+      "status": 201,
+      "output": "Photo",
+      "errors": "404 NOT_FOUND, 413 FILE_TOO_LARGE, 422 INVALID_PHOTO",
+      "description": "해당 지점에 실제 JPEG·PNG·WebP 파일 하나를 등록한다. 참조 12.3의 각 5MB 이하를 5,000,000바이트로 제한한다. 형식·크기 오류는 해당 파일만 교체한다. G04 연결 전 비공개이며 기존 공개본은 유지한다.",
+      "example": {
+        "id": "img1",
+        "url": "https://example.com/1.jpg"
+      }
+    },
+    {
+      "id": "G04",
+      "title": "지점 정보 저장",
+      "role": "관리자",
+      "key": true,
+      "method": "PUT",
+      "path": "/api/v1/admin/branches/{branchId}/info",
+      "query": "—",
+      "body": "Info + {rev:Rev, photoIds:ID[], published:Bool}",
+      "status": 200,
+      "output": "Office",
+      "errors": "404 NOT_FOUND, 409 STALE, EXISTING_BOOKINGS, 422 INVALID_BRANCH, INVALID_PHOTO",
+      "description": "Info 전체와 최신 rev, 사진 순서, 공개 상태를 저장한다. 첫 ID가 대표, 제외는 연결 해제다. 최대 5개, 중복·타 지점·초과는 INVALID_PHOTO다. 공개 시 최소 1장이 필요하며 미달은 INVALID_BRANCH다. 충돌은 §3.6, 저장 실패 시 G05로 복원한다.",
+      "input": {
+        "name": "강남점",
+        "region": "서울",
+        "address": "서울 강남구 예시로 1",
+        "lat": 37.5,
+        "lng": 127.03,
+        "facilities": [
+          "Wi-Fi"
+        ],
+        "guide": "지정 좌석 이용",
+        "policy": "시작 전 취소 가능",
+        "rev": "v1",
+        "photoIds": [
+          "img1"
+        ],
+        "published": true
+      },
+      "example": {
+        "name": "강남점",
+        "region": "서울",
+        "address": "서울 강남구 예시로 1",
+        "lat": 37.5,
+        "lng": 127.03,
+        "facilities": [
+          "Wi-Fi"
+        ],
+        "guide": "지정 좌석 이용",
+        "policy": "시작 전 취소 가능",
+        "id": "b1",
+        "photos": [
+          {
+            "id": "img1",
+            "url": "https://example.com/1.jpg"
+          }
+        ],
+        "week": [
+          {
+            "weekday": 1,
+            "mode": "ALL_DAY",
+            "open": "00:00",
+            "close": "00:00",
+            "nextDay": true
+          },
+          {
+            "weekday": 2,
+            "mode": "ALL_DAY",
+            "open": "00:00",
+            "close": "00:00",
+            "nextDay": true
+          },
+          {
+            "weekday": 3,
+            "mode": "ALL_DAY",
+            "open": "00:00",
+            "close": "00:00",
+            "nextDay": true
+          },
+          {
+            "weekday": 4,
+            "mode": "ALL_DAY",
+            "open": "00:00",
+            "close": "00:00",
+            "nextDay": true
+          },
+          {
+            "weekday": 5,
+            "mode": "ALL_DAY",
+            "open": "00:00",
+            "close": "00:00",
+            "nextDay": true
+          },
+          {
+            "weekday": 6,
+            "mode": "ALL_DAY",
+            "open": "00:00",
+            "close": "00:00",
+            "nextDay": true
+          },
+          {
+            "weekday": 7,
+            "mode": "ALL_DAY",
+            "open": "00:00",
+            "close": "00:00",
+            "nextDay": true
+          }
+        ],
+        "closedDates": [],
+        "openNow": true,
+        "published": true,
+        "rev": "v2",
+        "seats": [
+          {
+            "id": "s1",
+            "label": "A1",
+            "x": 0.25,
+            "y": 0.4,
+            "features": [
+              "LAPTOP",
+              "PARTITION"
+            ],
+            "availability": "FREE"
+          }
+        ],
+        "stops": []
+      }
+    },
+    {
+      "id": "G05",
+      "title": "지점 관리 상세",
+      "role": "관리자",
+      "key": false,
+      "method": "GET",
+      "path": "/api/v1/admin/branches/{branchId}",
+      "query": "—",
+      "body": "—",
+      "status": 200,
+      "output": "Office",
+      "errors": "404 NOT_FOUND",
+      "description": "한 지점의 영업·사진·중지·휴무·배치와 현재 상태를 같은 버전으로 읽는다. 없으면 G01로 복귀한다. 관리자가 R01을 대리 호출하지 않는다.",
+      "example": {
+        "name": "강남점",
+        "region": "서울",
+        "address": "서울 강남구 예시로 1",
+        "lat": 37.5,
+        "lng": 127.03,
+        "facilities": [
+          "Wi-Fi"
+        ],
+        "guide": "지정 좌석 이용",
+        "policy": "시작 전 취소 가능",
+        "id": "b1",
+        "photos": [
+          {
+            "id": "img1",
+            "url": "https://example.com/1.jpg"
+          }
+        ],
+        "week": [
+          {
+            "weekday": 1,
+            "mode": "ALL_DAY",
+            "open": "00:00",
+            "close": "00:00",
+            "nextDay": true
+          },
+          {
+            "weekday": 2,
+            "mode": "ALL_DAY",
+            "open": "00:00",
+            "close": "00:00",
+            "nextDay": true
+          },
+          {
+            "weekday": 3,
+            "mode": "ALL_DAY",
+            "open": "00:00",
+            "close": "00:00",
+            "nextDay": true
+          },
+          {
+            "weekday": 4,
+            "mode": "ALL_DAY",
+            "open": "00:00",
+            "close": "00:00",
+            "nextDay": true
+          },
+          {
+            "weekday": 5,
+            "mode": "ALL_DAY",
+            "open": "00:00",
+            "close": "00:00",
+            "nextDay": true
+          },
+          {
+            "weekday": 6,
+            "mode": "ALL_DAY",
+            "open": "00:00",
+            "close": "00:00",
+            "nextDay": true
+          },
+          {
+            "weekday": 7,
+            "mode": "ALL_DAY",
+            "open": "00:00",
+            "close": "00:00",
+            "nextDay": true
+          }
+        ],
+        "closedDates": [],
+        "openNow": true,
+        "published": true,
+        "rev": "v1",
+        "seats": [
+          {
+            "id": "s1",
+            "label": "A1",
+            "x": 0.25,
+            "y": 0.4,
+            "features": [
+              "LAPTOP",
+              "PARTITION"
+            ],
+            "availability": "TAKEN"
+          }
+        ],
+        "stops": []
+      }
+    },
+    {
+      "id": "G06",
+      "title": "영업시간 저장",
+      "role": "관리자",
+      "key": true,
+      "method": "PUT",
+      "path": "/api/v1/admin/branches/{branchId}/hours",
+      "query": "—",
+      "body": "{rev:Rev, week:Hours[]}",
+      "status": 200,
+      "output": "Office",
+      "errors": "404 NOT_FOUND, 409 STALE, EXISTING_BOOKINGS, 422 INVALID_HOURS",
+      "description": "월요일 1~일요일 7을 중복 없이 모두 교체한다. CLOSED는 null/null/false, ALL_DAY는 00:00/00:00/true다. HOURS는 두 시각 필수, 익일 종료만 nextDay=true이며 길이 0 초과 24시간 미만이다. 전후 요일과의 중복도 금지한다. 잘못된 요일을 고치고 충돌은 G05·M01로 확인한다.",
+      "input": {
+        "rev": "v1",
+        "week": [
+          {
+            "weekday": 1,
+            "mode": "ALL_DAY",
+            "open": "00:00",
+            "close": "00:00",
+            "nextDay": true
+          },
+          {
+            "weekday": 2,
+            "mode": "ALL_DAY",
+            "open": "00:00",
+            "close": "00:00",
+            "nextDay": true
+          },
+          {
+            "weekday": 3,
+            "mode": "ALL_DAY",
+            "open": "00:00",
+            "close": "00:00",
+            "nextDay": true
+          },
+          {
+            "weekday": 4,
+            "mode": "ALL_DAY",
+            "open": "00:00",
+            "close": "00:00",
+            "nextDay": true
+          },
+          {
+            "weekday": 5,
+            "mode": "ALL_DAY",
+            "open": "00:00",
+            "close": "00:00",
+            "nextDay": true
+          },
+          {
+            "weekday": 6,
+            "mode": "ALL_DAY",
+            "open": "00:00",
+            "close": "00:00",
+            "nextDay": true
+          },
+          {
+            "weekday": 7,
+            "mode": "ALL_DAY",
+            "open": "00:00",
+            "close": "00:00",
+            "nextDay": true
+          }
+        ]
+      },
+      "example": {
+        "name": "강남점",
+        "region": "서울",
+        "address": "서울 강남구 예시로 1",
+        "lat": 37.5,
+        "lng": 127.03,
+        "facilities": [
+          "Wi-Fi"
+        ],
+        "guide": "지정 좌석 이용",
+        "policy": "시작 전 취소 가능",
+        "id": "b1",
+        "photos": [
+          {
+            "id": "img1",
+            "url": "https://example.com/1.jpg"
+          }
+        ],
+        "week": [
+          {
+            "weekday": 1,
+            "mode": "ALL_DAY",
+            "open": "00:00",
+            "close": "00:00",
+            "nextDay": true
+          },
+          {
+            "weekday": 2,
+            "mode": "ALL_DAY",
+            "open": "00:00",
+            "close": "00:00",
+            "nextDay": true
+          },
+          {
+            "weekday": 3,
+            "mode": "ALL_DAY",
+            "open": "00:00",
+            "close": "00:00",
+            "nextDay": true
+          },
+          {
+            "weekday": 4,
+            "mode": "ALL_DAY",
+            "open": "00:00",
+            "close": "00:00",
+            "nextDay": true
+          },
+          {
+            "weekday": 5,
+            "mode": "ALL_DAY",
+            "open": "00:00",
+            "close": "00:00",
+            "nextDay": true
+          },
+          {
+            "weekday": 6,
+            "mode": "ALL_DAY",
+            "open": "00:00",
+            "close": "00:00",
+            "nextDay": true
+          },
+          {
+            "weekday": 7,
+            "mode": "ALL_DAY",
+            "open": "00:00",
+            "close": "00:00",
+            "nextDay": true
+          }
+        ],
+        "closedDates": [],
+        "openNow": true,
+        "published": true,
+        "rev": "v2",
+        "seats": [
+          {
+            "id": "s1",
+            "label": "A1",
+            "x": 0.25,
+            "y": 0.4,
+            "features": [
+              "LAPTOP",
+              "PARTITION"
+            ],
+            "availability": "FREE"
+          }
+        ],
+        "stops": []
+      }
+    },
+    {
+      "id": "G07",
+      "title": "좌석 저장",
+      "role": "관리자",
+      "key": true,
+      "method": "PUT",
+      "path": "/api/v1/admin/branches/{branchId}/layout",
+      "query": "—",
+      "body": "{rev:Rev, seats:SeatInput[]}",
+      "status": 200,
+      "output": "Office",
+      "errors": "404 NOT_FOUND, 409 STALE, EXISTING_BOOKINGS, 422 DUPLICATE_LABEL, INVALID_LAYOUT",
+      "description": "전체 좌석을 교체한다. 신규만 id 생략, 누락된 기존 좌석은 삭제 의도이며 이력은 보존한다. 이름은 공백 정리 후 중복 금지다. 좌상단 기준 x·y 각각 0~1 비율이다. 동일 위치·범위 이탈·잘못된 ID·특성 중복은 INVALID_LAYOUT이다. 세 특성은 복수 가능하다. 입구와 상태는 전송하지 않는다. 수정 후 최신 G05를 확인한다.",
+      "input": {
+        "rev": "v1",
+        "seats": [
+          {
+            "id": "s1",
+            "label": "A1",
+            "x": 0.25,
+            "y": 0.4,
+            "features": [
+              "LAPTOP",
+              "PARTITION"
+            ]
+          }
+        ]
+      },
+      "example": {
+        "name": "강남점",
+        "region": "서울",
+        "address": "서울 강남구 예시로 1",
+        "lat": 37.5,
+        "lng": 127.03,
+        "facilities": [
+          "Wi-Fi"
+        ],
+        "guide": "지정 좌석 이용",
+        "policy": "시작 전 취소 가능",
+        "id": "b1",
+        "photos": [
+          {
+            "id": "img1",
+            "url": "https://example.com/1.jpg"
+          }
+        ],
+        "week": [
+          {
+            "weekday": 1,
+            "mode": "ALL_DAY",
+            "open": "00:00",
+            "close": "00:00",
+            "nextDay": true
+          },
+          {
+            "weekday": 2,
+            "mode": "ALL_DAY",
+            "open": "00:00",
+            "close": "00:00",
+            "nextDay": true
+          },
+          {
+            "weekday": 3,
+            "mode": "ALL_DAY",
+            "open": "00:00",
+            "close": "00:00",
+            "nextDay": true
+          },
+          {
+            "weekday": 4,
+            "mode": "ALL_DAY",
+            "open": "00:00",
+            "close": "00:00",
+            "nextDay": true
+          },
+          {
+            "weekday": 5,
+            "mode": "ALL_DAY",
+            "open": "00:00",
+            "close": "00:00",
+            "nextDay": true
+          },
+          {
+            "weekday": 6,
+            "mode": "ALL_DAY",
+            "open": "00:00",
+            "close": "00:00",
+            "nextDay": true
+          },
+          {
+            "weekday": 7,
+            "mode": "ALL_DAY",
+            "open": "00:00",
+            "close": "00:00",
+            "nextDay": true
+          }
+        ],
+        "closedDates": [],
+        "openNow": true,
+        "published": true,
+        "rev": "v2",
+        "seats": [
+          {
+            "id": "s1",
+            "label": "A1",
+            "x": 0.25,
+            "y": 0.4,
+            "features": [
+              "LAPTOP",
+              "PARTITION"
+            ],
+            "availability": "FREE"
+          }
+        ],
+        "stops": []
+      }
+    },
+    {
+      "id": "X01",
+      "title": "좌석 중지 영향",
+      "role": "관리자",
+      "key": false,
+      "method": "POST",
+      "path": "/api/v1/admin/branches/{branchId}/stops/preview",
+      "query": "—",
+      "body": "StopInput",
+      "status": 200,
+      "output": "OpsImpact",
+      "errors": "404 NOT_FOUND, 422 INVALID_TIME, REASON_REQUIRED, 409 ALREADY_BLOCKED",
+      "description": "지점 좌석·사유와 분 단위(초 00) start < end, 현재 이후 end를 검사한다. 이미 지난 이용은 바꾸지 않는다. 기간·공백 사유를 고치고 중복 설정은 G05로 확인한다. 진행 중 또는 연쇄 영향은 §3.6에 따라 보류한다.",
+      "input": {
+        "start": "2026-12-28T10:00:00+09:00",
+        "end": "2026-12-28T11:30:00+09:00",
+        "seatId": "s1",
+        "reason": "좌석 점검"
+      },
+      "example": {
+        "previewId": "x1",
+        "expiresAt": "2026-12-27T10:15:00+09:00",
+        "allowed": true,
+        "refund": 8000,
+        "cancelIds": [
+          "r1"
+        ],
+        "blockedIds": [],
+        "activeIds": [],
+        "pointIds": [
+          "r1"
+        ],
+        "passIds": []
+      }
+    },
+    {
+      "id": "X02",
+      "title": "좌석 중지 확정",
+      "role": "관리자",
+      "key": true,
+      "method": "POST",
+      "path": "/api/v1/admin/branches/{branchId}/stops",
+      "query": "—",
+      "body": "{previewId:ID}",
+      "status": 201,
+      "output": "OpsResult",
+      "errors": "404 NOT_FOUND, 409 STALE, ACTIVE_EXISTS, ALREADY_BLOCKED, PASS_CONFLICT",
+      "description": "허용된 X01 표식만 받는다. 선처리 뒤 반드시 새로 조회한다. §3.5~3.6 재검사와 일괄 처리를 적용하고 G05·M01을 갱신한다.",
+      "input": {
+        "previewId": "x1"
+      },
+      "example": {
+        "id": "stop1",
+        "cancelledIds": [
+          "r1"
+        ],
+        "refunded": 8000,
+        "mailCount": 1,
+        "rev": "v2"
+      }
+    },
+    {
+      "id": "X03",
+      "title": "임시 휴무 영향",
+      "role": "관리자",
+      "key": false,
+      "method": "POST",
+      "path": "/api/v1/admin/branches/{branchId}/closures/preview",
+      "query": "—",
+      "body": "{date:Date}",
+      "status": 200,
+      "output": "OpsImpact",
+      "errors": "404 NOT_FOUND, 422 INVALID_TIME, 409 ALREADY_BLOCKED",
+      "description": "오늘 포함 미래 날짜 하나를 지정한다. 서울 자정부터 다음 자정 직전까지 전날 시작 건도 검사한다. 날짜 수정·중복 확인 후 진행 중 건은 M02에서 확인한다. 고장 외 권은 종료 대기 후 다시 조회한다.",
+      "input": {
+        "date": "2026-12-28"
+      },
+      "example": {
+        "previewId": "x2",
+        "expiresAt": "2026-12-27T10:15:00+09:00",
+        "allowed": true,
+        "refund": 8000,
+        "cancelIds": [
+          "r1"
+        ],
+        "blockedIds": [],
+        "activeIds": [],
+        "pointIds": [
+          "r1"
+        ],
+        "passIds": []
+      }
+    },
+    {
+      "id": "X04",
+      "title": "임시 휴무 확정",
+      "role": "관리자",
+      "key": true,
+      "method": "POST",
+      "path": "/api/v1/admin/branches/{branchId}/closures",
+      "query": "—",
+      "body": "{previewId:ID}",
+      "status": 201,
+      "output": "OpsResult",
+      "errors": "404 NOT_FOUND, 409 STALE, ACTIVE_EXISTS, ALREADY_BLOCKED, PASS_CONFLICT",
+      "description": "허용된 X03 표식으로 진행 중·연쇄 차단 모두 없는지 확인한다. §3.5~3.6에 따라 일괄 처리하고 G05·M01을 갱신한다. 실패 시 원인 해소 후 새 영향을 확인한다.",
+      "input": {
+        "previewId": "x2"
+      },
+      "example": {
+        "id": "close1",
+        "cancelledIds": [
+          "r1"
+        ],
+        "refunded": 8000,
+        "mailCount": 1,
+        "rev": "v2"
+      }
+    },
+    {
+      "id": "M01",
+      "title": "예약 검색",
+      "role": "관리자",
+      "key": false,
+      "method": "GET",
+      "path": "/api/v1/admin/reservations",
+      "query": "Paging + Filter + {branchId?:ID, status?:State, q?:Str, memberId?:ID}",
+      "body": "—",
+      "status": 200,
+      "output": "Page<AdminBookingRow>",
+      "errors": "404 NOT_FOUND",
+      "description": "예약 시작일 기준이다. 지점·상태·회원 ID와 이메일 또는 좌석명 부분 검색을 지원한다. 행에는 회원 ID와 이메일을 더하고 history와 사유를 제외한다. 없는 지점·회원은 G01·S04를 갱신한다.",
+      "example": {
+        "items": [
+          {
+            "start": "2026-12-27T09:30:00+09:00",
+            "end": "2026-12-27T11:00:00+09:00",
+            "branchId": "b1",
+            "seatId": "s1",
+            "branchName": "강남점",
+            "seatLabel": "A1",
+            "id": "r1",
+            "status": "IN_USE",
+            "passId": null,
+            "charged": 8000,
+            "refunded": 0,
+            "cancellable": false,
+            "cancelRefund": 0,
+            "cause": null,
+            "changedAt": "2026-12-26T10:00:00+09:00",
+            "endedAt": null,
+            "rev": "v1",
+            "memberId": "u1",
+            "email": "member@example.com"
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    {
+      "id": "M02",
+      "title": "예약 상세",
+      "role": "관리자",
+      "key": false,
+      "method": "GET",
+      "path": "/api/v1/admin/reservations/{bookingId}",
+      "query": "—",
+      "body": "—",
+      "status": 200,
+      "output": "AdminBooking",
+      "errors": "404 NOT_FOUND",
+      "description": "최신 rev와 전체 처리 이력을 최신순으로 읽는다. 유형 선택은 화면에서 한다. 시스템 actorId와 사유가 없을 때 reason은 null이다. MOVE만 전후 좌석 ID를 채운다. 금액·처리자는 M06에서 확인하며 시각만으로 병합하지 않는다. 대상 소멸은 M01로 복귀한다.",
+      "example": {
+        "start": "2026-12-27T09:30:00+09:00",
+        "end": "2026-12-27T11:00:00+09:00",
+        "branchId": "b1",
+        "seatId": "s1",
+        "branchName": "강남점",
+        "seatLabel": "A1",
+        "id": "r1",
+        "status": "IN_USE",
+        "passId": null,
+        "charged": 8000,
+        "refunded": 0,
+        "cancellable": false,
+        "cancelRefund": 0,
+        "cause": null,
+        "changedAt": "2026-12-26T10:00:00+09:00",
+        "endedAt": null,
+        "rev": "v1",
+        "memberId": "u1",
+        "email": "member@example.com",
+        "history": [
+          {
+            "id": "ac1",
+            "at": "2026-12-26T10:00:00+09:00",
+            "type": "CREATE",
+            "actorId": "u1",
+            "fromSeatId": null,
+            "toSeatId": null,
+            "reason": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "M03",
+      "title": "이동 후보",
+      "role": "관리자",
+      "key": false,
+      "method": "GET",
+      "path": "/api/v1/admin/reservations/{bookingId}/candidates",
+      "query": "—",
+      "body": "—",
+      "status": 200,
+      "output": "{rev:Rev, items:Candidate[]}",
+      "errors": "404 NOT_FOUND, 409 NOT_ACTIVE, CLOSED",
+      "description": "이용 중인 예약의 §3.6 잔여 구간을 조회한다. 중복·중지 후보도 표시하고 FREE만 선택한다. M02와 rev 불일치·영업 불가·종료 시 상세부터 갱신한다.",
+      "example": {
+        "rev": "v1",
+        "items": [
+          {
+            "seatId": "s2",
+            "label": "A2",
+            "availability": "FREE"
+          },
+          {
+            "seatId": "s3",
+            "label": "A3",
+            "availability": "TAKEN"
+          },
+          {
+            "seatId": "s4",
+            "label": "A4",
+            "availability": "STOPPED"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M04",
+      "title": "좌석 이동",
+      "role": "관리자",
+      "key": true,
+      "method": "POST",
+      "path": "/api/v1/admin/reservations/{bookingId}/move",
+      "query": "—",
+      "body": "{rev:Rev, seatId:ID, reason:Str, consulted:Bool}",
+      "status": 200,
+      "output": "AdminBooking",
+      "errors": "404 NOT_FOUND, 422 INVALID_TARGET, REASON_REQUIRED, CONSULT_REQUIRED, 409 STALE, NOT_ACTIVE, SEAT_CONFLICT, SEAT_STOPPED, CLOSED",
+      "description": "rev·다른 유효 좌석·공백 아닌 사유와 consulted=true를 요구한다. 미협의·대상 오류는 수정하고 상태·버전·영업 변경은 M02, 경합은 M03에서 다시 선택한다. 잔여 점유만 이전하고 IN_USE·권 연결을 유지하며 이력과 안내 대기를 함께 기록한다. 진행하던 영향 조회를 갱신한다. 이번 변경 이력 한 건만 반환한다.",
+      "input": {
+        "rev": "v1",
+        "seatId": "s2",
+        "reason": "좌석 점검",
+        "consulted": true
+      },
+      "example": {
+        "start": "2026-12-27T09:30:00+09:00",
+        "end": "2026-12-27T11:00:00+09:00",
+        "branchId": "b1",
+        "seatId": "s2",
+        "branchName": "강남점",
+        "seatLabel": "A2",
+        "id": "r1",
+        "status": "IN_USE",
+        "passId": null,
+        "charged": 8000,
+        "refunded": 0,
+        "cancellable": false,
+        "cancelRefund": 0,
+        "cause": null,
+        "changedAt": "2026-12-27T10:00:00+09:00",
+        "endedAt": null,
+        "rev": "v2",
+        "memberId": "u1",
+        "email": "member@example.com",
+        "history": [
+          {
+            "id": "a1",
+            "at": "2026-12-27T10:00:00+09:00",
+            "type": "MOVE",
+            "actorId": "admin",
+            "fromSeatId": "s1",
+            "toSeatId": "s2",
+            "reason": "좌석 점검"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M05",
+      "title": "수동 반환",
+      "role": "관리자",
+      "key": true,
+      "method": "POST",
+      "path": "/api/v1/admin/reservations/{bookingId}/refunds",
+      "query": "—",
+      "body": "{rev:Rev, amount:Positive, reason:Str}",
+      "status": 201,
+      "output": "RefundResult",
+      "errors": "404 NOT_FOUND, 422 REASON_REQUIRED, INVALID_AMOUNT, 409 STALE, NOT_ACTIVE, WRONG_PAYMENT, REFUND_LIMIT",
+      "description": "이용 중 일반 건만 공백 아닌 사유와 0 < 정수 amount ≤ charged−refunded를 허용한다. 일부·전액 모두 종료·점유 해제·잔액 복원·거래·누계·감사를 함께 기록한다. 사유·금액 오류는 수정, 한도 초과는 M06, 상태·결제·버전 변경은 M02를 확인한다. 이번 변경 이력 한 건만 반환한다.",
+      "input": {
+        "rev": "v1",
+        "amount": 2000,
+        "reason": "좌석 점검"
+      },
+      "example": {
+        "booking": {
+          "start": "2026-12-27T09:30:00+09:00",
+          "end": "2026-12-27T11:00:00+09:00",
+          "branchId": "b1",
+          "seatId": "s1",
+          "branchName": "강남점",
+          "seatLabel": "A1",
+          "id": "r1",
+          "status": "ENDED",
+          "passId": null,
+          "charged": 8000,
+          "refunded": 2000,
+          "cancellable": false,
+          "cancelRefund": 0,
+          "cause": "REFUND",
+          "changedAt": "2026-12-27T10:00:00+09:00",
+          "endedAt": "2026-12-27T10:00:00+09:00",
+          "rev": "v2",
+          "memberId": "u1",
+          "email": "member@example.com",
+          "history": [
+            {
+              "id": "a1",
+              "at": "2026-12-27T10:00:00+09:00",
+              "type": "REFUND",
+              "actorId": "admin",
+              "fromSeatId": null,
+              "toSeatId": null,
+              "reason": "좌석 점검"
+            }
+          ]
+        },
+        "record": {
+          "id": "ret1",
+          "at": "2026-12-27T10:00:00+09:00",
+          "amount": 2000,
+          "manual": true,
+          "reason": "좌석 점검",
+          "operatorId": "a1",
+          "operatorName": "총괄 관리자"
+        },
+        "remaining": 6000
+      }
+    },
+    {
+      "id": "M06",
+      "title": "반환 이력",
+      "role": "관리자",
+      "key": false,
+      "method": "GET",
+      "path": "/api/v1/admin/reservations/{bookingId}/refunds",
+      "query": "—",
+      "body": "—",
+      "status": 200,
+      "output": "Returns",
+      "errors": "404 NOT_FOUND",
+      "description": "자동·수동 반환 전부를 최신순으로 조회한다. 수동이면 사유·처리자 ID·이름에 값이 있고 자동이면 세 키가 null이다. remaining은 산술 한도다. 종료 후 추가 반환은 보류한다. 대상이 없으면 M01을 갱신한다.",
+      "example": {
+        "bookingId": "r1",
+        "charged": 8000,
+        "refunded": 2000,
+        "remaining": 6000,
+        "items": [
+          {
+            "id": "ret1",
+            "at": "2026-12-27T10:00:00+09:00",
+            "amount": 2000,
+            "manual": true,
+            "reason": "좌석 점검",
+            "operatorId": "a1",
+            "operatorName": "총괄 관리자"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M07",
+      "title": "이용권 예약 종료",
+      "role": "관리자",
+      "key": true,
+      "method": "POST",
+      "path": "/api/v1/admin/reservations/{bookingId}/end",
+      "query": "—",
+      "body": "{rev:Rev, reason:Str, faultConfirmed:Bool}",
+      "status": 200,
+      "output": "AdminBooking",
+      "errors": "404 NOT_FOUND, 422 REASON_REQUIRED, FAULT_REQUIRED, 409 STALE, NOT_ACTIVE, WRONG_PAYMENT, ALTERNATIVE_EXISTS, CLOSED",
+      "description": "이용 중 권 예약, 동일 좌석의 최신 버전, 실제 고장·잔여 시간 무대체를 재검사한다. 공백 아닌 사유와 faultConfirmed=true가 필수다. 미확인은 FAULT_REQUIRED, 대체 가능은 M03, 상태·결제·영업·버전 충돌은 M02로 복귀한다. 예약 종료·잔여 점유 해제·이력을 함께 반영하고 구매와 잔액을 유지한다. 이번 변경 이력 한 건만 반환한다.",
+      "input": {
+        "rev": "v1",
+        "reason": "좌석 파손으로 이용 불가, 대체 좌석 없음",
+        "faultConfirmed": true
+      },
+      "example": {
+        "start": "2026-12-27T09:30:00+09:00",
+        "end": "2026-12-27T11:00:00+09:00",
+        "branchId": "b1",
+        "seatId": "s1",
+        "branchName": "강남점",
+        "seatLabel": "A1",
+        "id": "r1",
+        "status": "ENDED",
+        "passId": "p1",
+        "charged": 0,
+        "refunded": 0,
+        "cancellable": false,
+        "cancelRefund": 0,
+        "cause": "NO_ALTERNATIVE",
+        "changedAt": "2026-12-27T10:00:00+09:00",
+        "endedAt": "2026-12-27T10:00:00+09:00",
+        "rev": "v2",
+        "memberId": "u1",
+        "email": "member@example.com",
+        "history": [
+          {
+            "id": "a1",
+            "at": "2026-12-27T10:00:00+09:00",
+            "type": "END",
+            "actorId": "admin",
+            "fromSeatId": null,
+            "toSeatId": null,
+            "reason": "좌석 파손으로 이용 불가, 대체 좌석 없음"
+          }
+        ]
+      }
+    },
+    {
+      "id": "S01",
+      "title": "지점 통계",
+      "role": "관리자",
+      "key": false,
+      "method": "GET",
+      "path": "/api/v1/admin/stats/branches",
+      "query": "Period + {unit:Unit, branchId?:ID}",
+      "body": "—",
+      "status": 200,
+      "output": "{items:Stats[]}",
+      "errors": "404 NOT_FOUND",
+      "description": "서울 일·월요일 시작 주·달력 월을 조회 기간에 맞춰 자른다. 미지정 시 전 지점이다. 시작일 기준 전체 확정 이력 bookings, 실제 시작 used(조기 종료 포함), 취소 cancelled다. 현재까지 실제 점유 교집합 분을 이동 중복 없이 합산하고, 영업 좌석 분에서 중지·휴무를 뺀 제공 분으로 나눈다. utilization은 0~1, 분모 0이면 null이다. 빈 items·0건·산출 불가를 구별하고 없는 지점은 G01에서 고른다.",
+      "example": {
+        "items": [
+          {
+            "from": "2026-12-01",
+            "to": "2026-12-31",
+            "branchId": "b1",
+            "branchName": "강남점",
+            "bookings": 1,
+            "used": 1,
+            "cancelled": 0,
+            "usedMinutes": 30,
+            "availableMinutes": 3000,
+            "utilization": 0.01
+          }
+        ]
+      }
+    },
+    {
+      "id": "S02",
+      "title": "포인트 집계",
+      "role": "관리자",
+      "key": false,
+      "method": "GET",
+      "path": "/api/v1/admin/stats/points",
+      "query": "Period + {group:Group, branchId?:ID, memberId?:ID}",
+      "body": "—",
+      "status": 200,
+      "output": "Report",
+      "errors": "404 NOT_FOUND",
+      "description": "거래 발생일 기준으로 일반 예약 사용·반환 절댓값을 booked·returned에 합산한다. net=booked−returned로 음수 가능하다. 충전·권 구매·권 반환은 각각 별도 양수 합계다. 지점 필터는 충전·전 지점권을 제외한다. 지점별·회원별은 해당 ID만 값이 있고 미귀속은 둘 다 null이다. label은 지점명·회원 이메일·미귀속이다. 자료 없음은 groups=[]와 합계 0, 대상 오류는 G01·S04로 복귀한다.",
+      "example": {
+        "total": {
+          "booked": 8000,
+          "returned": 2000,
+          "net": 6000,
+          "topup": 30000,
+          "passBought": 0,
+          "passReturned": 0
+        },
+        "groups": [
+          {
+            "booked": 8000,
+            "returned": 2000,
+            "net": 6000,
+            "topup": 30000,
+            "passBought": 0,
+            "passReturned": 0,
+            "branchId": null,
+            "memberId": "u1",
+            "label": "member@example.com"
+          }
+        ]
+      }
+    },
+    {
+      "id": "S03",
+      "title": "거래 검색",
+      "role": "관리자",
+      "key": false,
+      "method": "GET",
+      "path": "/api/v1/admin/transactions",
+      "query": "Paging + Filter + {branchId?:ID, memberId?:ID, kind?:Kind}",
+      "body": "—",
+      "status": 200,
+      "output": "Page<AdminEntry>",
+      "errors": "404 NOT_FOUND",
+      "description": "거래 발생일 기준으로 S02의 지점 귀속을 적용한다. 원장에 회원 ID와 이메일을 더한다. 회원 검색은 S04에서 선택한 ID만 쓰고 무결과 시 전체 조회를 막는다. 유형을 바꾸면 첫 페이지부터 읽는다.",
+      "example": {
+        "items": [
+          {
+            "id": "e1",
+            "at": "2026-12-27T10:00:00+09:00",
+            "kind": "TOPUP",
+            "delta": 30000,
+            "balance": 30000,
+            "bookingId": null,
+            "passId": null,
+            "branchId": null,
+            "memberId": "u1",
+            "email": "member@example.com"
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    {
+      "id": "S04",
+      "title": "회원 검색",
+      "role": "관리자",
+      "key": false,
+      "method": "GET",
+      "path": "/api/v1/admin/members",
+      "query": "Paging + Filter + {email?:Str, branchId?:ID}",
+      "body": "—",
+      "status": 200,
+      "output": "Page<MemberRow>",
+      "errors": "404 NOT_FOUND",
+      "description": "총괄을 제외한 회원 이메일 부분 검색이다. 기간·지점 실적이 없어도 계정은 조회한다. bookings·used는 S01, spent·returned는 S02 기준이다. 잘못된 지점은 G01에서 다시 고른다.",
+      "example": {
+        "items": [
+          {
+            "memberId": "u1",
+            "email": "member@example.com",
+            "bookings": 1,
+            "used": 1,
+            "spent": 8000,
+            "returned": 2000
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    {
+      "id": "S05",
+      "title": "회원 상세",
+      "role": "관리자",
+      "key": false,
+      "method": "GET",
+      "path": "/api/v1/admin/members/{memberId}",
+      "query": "Filter + {branchId?:ID}",
+      "body": "—",
+      "status": 200,
+      "output": "MemberDetail",
+      "errors": "404 NOT_FOUND",
+      "description": "기간·지점 실적과 현재 전체 인증 여부·잔액·활성 및 대기 권 수를 분리한다. M01·S03에는 회원과 기간·지점을 유지한다. 대상이 없으면 S04, 권한 상실 시 데이터를 지운다.",
+      "example": {
+        "memberId": "u1",
+        "email": "member@example.com",
+        "bookings": 1,
+        "used": 1,
+        "spent": 8000,
+        "returned": 2000,
+        "verified": true,
+        "balance": 24000,
+        "passCount": 0
+      }
+    },
+    {
+      "id": "S06",
+      "title": "회원 이용권",
+      "role": "관리자",
+      "key": false,
+      "method": "GET",
+      "path": "/api/v1/admin/members/{memberId}/passes",
+      "query": "Paging + Filter + {status?:PassState}",
+      "body": "—",
+      "status": 200,
+      "output": "Page<Pass>",
+      "errors": "404 NOT_FOUND",
+      "description": "구매일 기준이다. 현재 현황은 날짜·지점 없이 ACTIVE와 WAITING을 각각 조회한다. 구매 이력은 지정 기간·상태로 조회한다. 회원이 없으면 S04로 돌아간다. 읽기 전용이다.",
+      "example": {
+        "items": [
+          {
+            "id": "p1",
+            "product": {
+              "id": "pr1",
+              "scope": "BRANCH",
+              "branchId": "b1",
+              "branchName": "강남점",
+              "price": 150000
+            },
+            "purchasedAt": "2026-12-27T10:00:00+09:00",
+            "position": 1,
+            "status": "WAITING",
+            "expectedStart": null,
+            "startsAt": null,
+            "expiresAt": null,
+            "cancelledAt": null,
+            "cancellable": true,
+            "rev": "v1"
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    {
+      "id": "N01",
+      "title": "메일 최종 실패 조회",
+      "role": "관리자",
+      "key": false,
+      "method": "GET",
+      "path": "/api/v1/admin/mail-failures",
+      "query": "Paging",
+      "body": "—",
+      "status": 200,
+      "output": "Page<MailFailure>",
+      "errors": "없음",
+      "description": "총괄만 최종 실패를 최신 실패순으로 조회한다. 주소·본문·링크·토큰은 응답과 오류에서 제외한다. VERIFY·RESET은 resendable=false다. 빈 결과는 200, 조회 실패는 동일 조건으로 다시 읽는다.",
+      "example": {
+        "items": [
+          {
+            "id": "f1",
+            "kind": "BOOKING",
+            "failedAt": "2026-12-27T09:03:00+09:00",
+            "attempts": 4,
+            "rev": "v1",
+            "resendable": true
+          },
+          {
+            "id": "f2",
+            "kind": "VERIFY",
+            "failedAt": "2026-12-27T09:02:00+09:00",
+            "attempts": 4,
+            "rev": "v1",
+            "resendable": false
+          },
+          {
+            "id": "f3",
+            "kind": "RESET",
+            "failedAt": "2026-12-27T09:01:00+09:00",
+            "attempts": 4,
+            "rev": "v1",
+            "resendable": false
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    {
+      "id": "N02",
+      "title": "예약 알림 재접수",
+      "role": "관리자",
+      "key": true,
+      "method": "POST",
+      "path": "/api/v1/admin/mail-failures/{failureId}/resend",
+      "query": "—",
+      "body": "{rev:Rev}",
+      "status": 202,
+      "output": "Mail",
+      "errors": "404 NOT_FOUND, 409 STALE, NOT_RESENDABLE",
+      "description": "총괄만 유효한 BOOKING을 기존 수신 대상 그대로 재접수한다. rev·대상·미접수 여부를 재검사하고 처리자·시각·상태 변경·발송 대기를 함께 기록한다. 동시 접수는 한 번만 허용한다. 404·STALE은 N01 갱신, 이미 접수·대상 소멸·계정 링크는 NOT_RESENDABLE로 중단한다.",
+      "input": {
+        "rev": "v1"
+      },
+      "example": {
+        "accepted": true
+      }
+    }
+  ]
+}
