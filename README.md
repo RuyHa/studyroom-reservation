@@ -1,6 +1,6 @@
 # 스터디룸 예약 서비스
 
-**[배포 사이트 열기](https://129.203.154.9/) · [회원가입](https://129.203.154.9/#signup)**
+**[배포 사이트 열기](https://129.203.154.9/) · [회원가입](https://129.203.154.9/#signup) · [Swagger UI](https://129.203.154.9/docs) · [OpenAPI JSON](https://129.203.154.9/openapi.json)**
 
 지점 검색부터 좌석 예약과 취소까지 체험할 수 있는 반응형 웹 포트폴리오입니다. 지도에서 위치를 확인하고 지점별 후기를 읽은 뒤, 모의 포인트나 이용권으로 좌석을 예약할 수 있습니다.
 
@@ -88,15 +88,25 @@
 
 ![지점 통계 화면](docs/screenshots/admin-stats.png)
 
-### Swagger 문서
+## API 문서
 
-배포된 Swagger 문서가 없어 로컬 개발 환경의 화면을 첨부했습니다. 엔드포인트와 요청 파라미터, 응답 예시를 확인할 수 있습니다.
+[Swagger UI](https://129.203.154.9/docs)에서 운영 중인 **공개 API 5개와 회원 API 17개**의 요청 형식과 응답을 확인할 수 있습니다. [OpenAPI 3.1 명세](https://129.203.154.9/openapi.json)도 JSON으로 제공합니다.
+
+- 로그인 없이 사용할 수 있는 기능은 지점 검색·상세·후기 조회, 아이디 회원가입, 로그인입니다.
+- 회원 세션이 필요한 기능은 내 계정 조회와 로그아웃, 좌석 조회와 예약·취소, 후기 작성, 모의 포인트와 이용권 관리입니다.
+
+운영 문서는 **읽기 전용**입니다. 문서에서 API를 실행할 수 없으며 관리자 API와 비활성 기능은 포함하지 않습니다.
+
+<details>
+<summary>로컬 개발 환경의 Swagger 화면 보기 (운영 문서와 범위가 다릅니다)</summary>
 
 ![Swagger 목록](docs/screenshots/swagger.png)
 
-`GET /api/v1/branches/{branchd}`의 요청 파라미터와 200 응답 예시:
+`GET /api/v1/branches/{branchId}`의 요청 파라미터와 200 응답 예시입니다.
 
 ![Swagger 지점 상세 예시](docs/screenshots/swagger-example.png)
+
+</details>
 
 ## 설계 포인트
 
