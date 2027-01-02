@@ -97,6 +97,19 @@
 
 운영 문서는 **읽기 전용**입니다. 문서에서 API를 실행할 수 없으며 관리자 API와 비활성 기능은 포함하지 않습니다.
 
+### OpenAPI 명세 재생성
+
+[공개 계약](docs/api/contract.json)과 [가상 데이터](docs/api/examples.mjs)로 [openapi.json](docs/api/openapi.json)을 만듭니다. 날짜와 시각은 한국 표준시로 고정하고, 지갑 거래 유형 등 선택 필터는 비워 둡니다.
+
+저장소 루트에서 Node.js 22 이상으로 실행합니다. 생성에는 Node.js만 필요합니다. 회귀 검사는 `backend`의 Ajv와 ajv-formats를 사용하므로 의존성을 아직 설치하지 않았다면 먼저 `npm ci --prefix backend`를 실행하세요.
+
+```sh
+node docs/api/generate.mjs
+node --test docs/api/openapi.test.mjs
+```
+
+검사는 22개 작업의 공개 범위, 스키마 참조, 요청·응답 본문 예시 194개와 저장된 명세의 일치 여부를 확인합니다. 두 명령 모두 운영 서버에 연결하지 않습니다.
+
 <details>
 <summary>로컬 개발 환경의 Swagger 화면 보기 (운영 문서와 범위가 다릅니다)</summary>
 

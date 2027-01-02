@@ -1,0 +1,4001 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "스터디룸 예약 API",
+    "version": "1.0.0",
+    "description": "**읽기 전용** · 공개 및 회원 API의 요청 형식과 응답을 확인할 수 있습니다. 이 화면에서는 요청을 실행할 수 없습니다.\n\n회원 API는 로그인 세션이 필요합니다. 변경 요청에는 서비스와 동일한 Origin이 필요합니다. 시간은 한국 표준시(UTC+9) 기준입니다. 요청 크기나 빈도 제한에 걸리면 JSON 대신 오류 페이지가 반환될 수 있습니다.\n\n예시는 2027년 1월 기준의 가상 데이터입니다. 비밀번호는 별표로 가렸으며 예시 식별자와 사진 주소는 설명용입니다."
+  },
+  "headers": {
+    "X-Request-Id": {
+      "required": true,
+      "schema": {
+        "type": "string",
+        "pattern": "^\\S+$"
+      }
+    },
+    "X-Server-Time": {
+      "required": true,
+      "schema": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "^\\d{4}-\\d\\d-\\d\\dT(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\+09:00$"
+      }
+    }
+  },
+  "error": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "code": {
+        "type": "string"
+      },
+      "message": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S"
+      },
+      "requestId": {
+        "type": "string",
+        "pattern": "^\\S+$"
+      },
+      "fields": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "field": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": ["field", "reason"]
+        },
+        "minItems": 1
+      },
+      "shortage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "required": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "balance": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "missing": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": ["required", "balance", "missing"]
+      },
+      "retryAfterSec": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "affectedIds": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^\\S+$"
+        },
+        "minItems": 1
+      }
+    },
+    "required": ["code", "message", "requestId"]
+  },
+  "paths": {
+    "/api/v1/branches": {
+      "get": {
+        "operationId": "B01",
+        "tags": ["지점"],
+        "summary": "지점 탐색",
+        "description": "**공개** · 지점명과 지역으로 검색합니다. 위도와 경도는 함께 보내세요. 위치가 있으면 거리순으로 정렬합니다. demoCount는 전체 후기 중 시연 후기 수입니다.",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\S+$"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "region",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            }
+          },
+          {
+            "name": "lat",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90
+            }
+          },
+          {
+            "name": "lng",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180
+            }
+          }
+        ],
+        "security": [],
+        "success": {
+          "status": "200",
+          "schema": {
+            "$ref": "#/components/schemas/B01Response"
+          }
+        },
+        "errors": {
+          "400": ["INVALID_INPUT"],
+          "429": ["RATE_LIMITED"],
+          "500": ["INTERNAL_ERROR"],
+          "503": ["UNAVAILABLE"]
+        }
+      }
+    },
+    "/api/v1/branches/{branchId}": {
+      "get": {
+        "operationId": "B02",
+        "tags": ["지점"],
+        "summary": "지점 상세",
+        "description": "**공개** · 사진과 운영시간, 임시 휴무일, 후기 요약과 최근 후기 최대 3개를 조회합니다.",
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^b([1-9]|1[0-9]|20)$"
+            }
+          }
+        ],
+        "security": [],
+        "success": {
+          "status": "200",
+          "schema": {
+            "$ref": "#/components/schemas/PublicBranch"
+          }
+        },
+        "errors": {
+          "400": ["INVALID_INPUT"],
+          "404": ["NOT_FOUND"],
+          "429": ["RATE_LIMITED"],
+          "500": ["INTERNAL_ERROR"],
+          "503": ["UNAVAILABLE"]
+        }
+      }
+    },
+    "/api/v1/branches/{branchId}/reviews": {
+      "get": {
+        "operationId": "B03",
+        "tags": ["지점"],
+        "summary": "지점 후기 더보기",
+        "description": "**공개** · 최신순으로 기본 10개씩 조회합니다. 다음 페이지에는 nextCursor를 사용합니다. isDemo가 true인 항목은 시연 후기입니다.",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\S+$"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 30,
+              "default": 10
+            }
+          },
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^b([1-9]|1[0-9]|20)$"
+            }
+          }
+        ],
+        "security": [],
+        "success": {
+          "status": "200",
+          "schema": {
+            "$ref": "#/components/schemas/B03Response"
+          }
+        },
+        "errors": {
+          "400": ["INVALID_INPUT"],
+          "404": ["NOT_FOUND"],
+          "429": ["RATE_LIMITED"],
+          "500": ["INTERNAL_ERROR"],
+          "503": ["UNAVAILABLE"]
+        }
+      }
+    },
+    "/api/v1/accounts": {
+      "post": {
+        "operationId": "H01",
+        "tags": ["회원가입과 세션"],
+        "summary": "회원가입",
+        "description": "**공개** · 아이디 양끝의 공백을 제거한 뒤 소문자로 저장합니다. 영문자로 시작하는 영문·숫자·밑줄 4~20자를 사용하세요. 비밀번호는 공백을 포함해 8~64자이며 확인값과 일치해야 합니다. 두 필수 동의는 모두 true입니다. 가입 즉시 로그인됩니다. 신규 회원은 email이 null이고 verified는 false입니다.",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "loginId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "^\\s*[A-Za-z][A-Za-z0-9_]{3,19}\\s*$"
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 8,
+                    "writeOnly": true,
+                    "maxLength": 64
+                  },
+                  "passwordConfirm": {
+                    "type": "string",
+                    "minLength": 8,
+                    "writeOnly": true,
+                    "maxLength": 64
+                  },
+                  "terms": {
+                    "type": "boolean",
+                    "enum": [true]
+                  },
+                  "privacy": {
+                    "type": "boolean",
+                    "enum": [true]
+                  }
+                },
+                "required": [
+                  "loginId",
+                  "password",
+                  "passwordConfirm",
+                  "terms",
+                  "privacy"
+                ]
+              }
+            }
+          }
+        },
+        "security": [],
+        "success": {
+          "status": "201",
+          "schema": {
+            "$ref": "#/components/schemas/RegistrationSession"
+          }
+        },
+        "errors": {
+          "400": ["INVALID_INPUT"],
+          "403": ["FORBIDDEN"],
+          "409": ["LOGIN_ID_TAKEN"],
+          "415": ["UNSUPPORTED_MEDIA"],
+          "422": [
+            "INVALID_LOGIN_ID",
+            "CONSENT_REQUIRED",
+            "WEAK_PASSWORD",
+            "PASSWORD_MISMATCH"
+          ],
+          "429": ["RATE_LIMITED"],
+          "500": ["INTERNAL_ERROR"],
+          "503": ["UNAVAILABLE"]
+        }
+      }
+    },
+    "/api/v1/sessions": {
+      "post": {
+        "operationId": "H05",
+        "tags": ["회원가입과 세션"],
+        "summary": "로그인",
+        "description": "**공개** · target은 MEMBER입니다. loginId 또는 기존 계정용 email 중 하나만 보냅니다. loginId에는 기존 이메일도 사용할 수 있습니다. 가입이나 로그인에 성공하면 이전 세션을 교체합니다.",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "loginId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "pattern": "@[^@]+\\."
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 1,
+                    "writeOnly": true
+                  },
+                  "target": {
+                    "type": "string",
+                    "enum": ["MEMBER"]
+                  }
+                },
+                "required": ["password", "target"],
+                "oneOf": [
+                  {
+                    "required": ["loginId"]
+                  },
+                  {
+                    "required": ["email"]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "security": [],
+        "success": {
+          "status": "200",
+          "schema": {
+            "$ref": "#/components/schemas/Session"
+          }
+        },
+        "errors": {
+          "400": ["INVALID_INPUT"],
+          "401": ["BAD_CREDENTIALS"],
+          "403": ["FORBIDDEN", "EMAIL_UNVERIFIED"],
+          "415": ["UNSUPPORTED_MEDIA"],
+          "429": ["RATE_LIMITED"],
+          "500": ["INTERNAL_ERROR"],
+          "503": ["UNAVAILABLE"]
+        }
+      }
+    },
+    "/api/v1/session": {
+      "get": {
+        "operationId": "H06",
+        "tags": ["회원가입과 세션"],
+        "summary": "내 계정",
+        "description": "**회원 전용** · 현재 로그인한 회원 정보를 조회합니다. verified는 기존 이메일의 인증 여부입니다.",
+        "parameters": [],
+        "security": [
+          {
+            "sid": []
+          }
+        ],
+        "success": {
+          "status": "200",
+          "schema": {
+            "$ref": "#/components/schemas/Account"
+          }
+        },
+        "errors": {
+          "400": ["INVALID_INPUT"],
+          "401": ["SESSION_REQUIRED"],
+          "403": ["FORBIDDEN"],
+          "429": ["RATE_LIMITED"],
+          "500": ["INTERNAL_ERROR"],
+          "503": ["UNAVAILABLE"]
+        }
+      },
+      "delete": {
+        "operationId": "H07",
+        "tags": ["회원가입과 세션"],
+        "summary": "로그아웃",
+        "description": "**회원 전용** · 현재 세션을 종료하고 쿠키를 지웁니다.",
+        "parameters": [],
+        "security": [
+          {
+            "sid": []
+          }
+        ],
+        "success": {
+          "status": "204"
+        },
+        "errors": {
+          "400": ["INVALID_INPUT"],
+          "401": ["SESSION_REQUIRED"],
+          "403": ["FORBIDDEN"],
+          "429": ["RATE_LIMITED"],
+          "500": ["INTERNAL_ERROR"],
+          "503": ["UNAVAILABLE"]
+        }
+      }
+    },
+    "/api/v1/branches/{branchId}/availability": {
+      "get": {
+        "operationId": "R01",
+        "tags": ["좌석과 예약"],
+        "summary": "예약 가능 배치도",
+        "description": "**회원 전용** · 시작은 현재부터 7일 이내, 시작과 종료는 30분 단위, 이용 시간은 1시간 이상입니다. 매일 24시간 운영하는 지점은 최대 12시간입니다. memberConflict가 true면 기존 예약과 겹칩니다.",
+        "parameters": [
+          {
+            "name": "start",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^\\d{4}-\\d\\d-\\d\\dT(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\+09:00$"
+            }
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^\\d{4}-\\d\\d-\\d\\dT(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\+09:00$"
+            }
+          },
+          {
+            "name": "feature",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["LAPTOP", "PARTITION", "GROUP"]
+            }
+          },
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^b([1-9]|1[0-9]|20)$"
+            }
+          }
+        ],
+        "security": [
+          {
+            "sid": []
+          }
+        ],
+        "success": {
+          "status": "200",
+          "schema": {
+            "$ref": "#/components/schemas/MapView"
+          }
+        },
+        "errors": {
+          "400": ["INVALID_INPUT"],
+          "401": ["SESSION_REQUIRED"],
+          "403": ["FORBIDDEN"],
+          "404": ["NOT_FOUND"],
+          "409": ["CLOSED"],
+          "422": ["INVALID_TIME", "OUTSIDE_WINDOW", "TOO_LONG"],
+          "429": ["RATE_LIMITED"],
+          "500": ["INTERNAL_ERROR"],
+          "503": ["UNAVAILABLE"]
+        }
+      }
+    },
+    "/api/v1/reservation-quotes": {
+      "post": {
+        "operationId": "R02",
+        "tags": ["좌석과 예약"],
+        "summary": "예약 견적",
+        "description": "**회원 전용** · 좌석과 이용 시간에 따른 금액과 적용 이용권을 확인합니다. 견적은 15분간 유효하며 포인트는 차감되지 않습니다.",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "start": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^\\d{4}-\\d\\d-\\d\\dT(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\+09:00$"
+                  },
+                  "end": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^\\d{4}-\\d\\d-\\d\\dT(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\+09:00$"
+                  },
+                  "branchId": {
+                    "type": "string",
+                    "pattern": "^\\S+$"
+                  },
+                  "seatId": {
+                    "type": "string",
+                    "pattern": "^\\S+$"
+                  }
+                },
+                "required": ["start", "end", "branchId", "seatId"]
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sid": []
+          }
+        ],
+        "success": {
+          "status": "200",
+          "schema": {
+            "$ref": "#/components/schemas/Quote"
+          }
+        },
+        "errors": {
+          "400": ["INVALID_INPUT"],
+          "401": ["SESSION_REQUIRED"],
+          "403": ["FORBIDDEN"],
+          "404": ["NOT_FOUND"],
+          "409": [
+            "CLOSED",
+            "SEAT_CONFLICT",
+            "MEMBER_CONFLICT",
+            "SEAT_STOPPED",
+            "PASS_CONFLICT"
+          ],
+          "415": ["UNSUPPORTED_MEDIA"],
+          "422": ["INVALID_TIME", "OUTSIDE_WINDOW", "TOO_LONG"],
+          "429": ["RATE_LIMITED"],
+          "500": ["INTERNAL_ERROR"],
+          "503": ["UNAVAILABLE"]
+        }
+      }
+    },
+    "/api/v1/reservations": {
+      "post": {
+        "operationId": "R03",
+        "tags": ["좌석과 예약"],
+        "summary": "예약 확정",
+        "description": "**회원 전용** · 본인의 견적으로 예약을 확정합니다. 좌석과 이용권, 잔액을 다시 확인합니다.",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[^\\s,]+$"
+            },
+            "description": "작업별 난수. 종결 후 24시간 미만 동일 요청 재생"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "quoteId": {
+                    "type": "string",
+                    "pattern": "^\\S+$"
+                  }
+                },
+                "required": ["quoteId"]
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sid": []
+          }
+        ],
+        "success": {
+          "status": "201",
+          "schema": {
+            "$ref": "#/components/schemas/Booking"
+          }
+        },
+        "errors": {
+          "400": ["INVALID_INPUT"],
+          "401": ["SESSION_REQUIRED"],
+          "403": ["FORBIDDEN"],
+          "404": ["NOT_FOUND"],
+          "409": [
+            "KEY_REUSED",
+            "KEY_EXPIRED",
+            "IN_PROGRESS",
+            "CLOSED",
+            "SEAT_CONFLICT",
+            "MEMBER_CONFLICT",
+            "SEAT_STOPPED",
+            "PASS_CONFLICT",
+            "STALE",
+            "INSUFFICIENT_POINTS"
+          ],
+          "415": ["UNSUPPORTED_MEDIA"],
+          "422": ["INVALID_TIME", "OUTSIDE_WINDOW", "TOO_LONG"],
+          "429": ["RATE_LIMITED"],
+          "500": ["INTERNAL_ERROR"],
+          "503": ["UNAVAILABLE"]
+        }
+      }
+    },
+    "/api/v1/me/reservations": {
+      "get": {
+        "operationId": "R04",
+        "tags": ["좌석과 예약"],
+        "summary": "내 예약",
+        "description": "**회원 전용** · OPEN은 예정·이용 중인 예약을 시작 시간순으로, HISTORY는 지난 예약과 취소 내역을 최신순으로 조회합니다.",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\S+$"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "tab",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["OPEN", "HISTORY"]
+            }
+          },
+          {
+            "name": "passId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\S+$"
+            }
+          }
+        ],
+        "security": [
+          {
+            "sid": []
+          }
+        ],
+        "success": {
+          "status": "200",
+          "schema": {
+            "$ref": "#/components/schemas/R04Response"
+          }
+        },
+        "errors": {
+          "400": ["INVALID_INPUT"],
+          "401": ["SESSION_REQUIRED"],
+          "403": ["FORBIDDEN"],
+          "404": ["NOT_FOUND"],
+          "429": ["RATE_LIMITED"],
+          "500": ["INTERNAL_ERROR"],
+          "503": ["UNAVAILABLE"]
+        }
+      }
+    },
+    "/api/v1/me/reservations/{bookingId}": {
+      "get": {
+        "operationId": "R05",
+        "tags": ["좌석과 예약"],
+        "summary": "내 예약 상세",
+        "description": "**회원 전용** · 내 예약 상태와 취소 가능 여부, 예상 반환액을 조회합니다.",
+        "parameters": [
+          {
+            "name": "bookingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_-]+$"
+            }
+          }
+        ],
+        "security": [
+          {
+            "sid": []
+          }
+        ],
+        "success": {
+          "status": "200",
+          "schema": {
+            "$ref": "#/components/schemas/MemberBooking"
+          }
+        },
+        "errors": {
+          "400": ["INVALID_INPUT"],
+          "401": ["SESSION_REQUIRED"],
+          "403": ["FORBIDDEN"],
+          "404": ["NOT_FOUND"],
+          "429": ["RATE_LIMITED"],
+          "500": ["INTERNAL_ERROR"],
+          "503": ["UNAVAILABLE"]
+        }
+      }
+    },
+    "/api/v1/me/reservations/{bookingId}/cancel": {
+      "post": {
+        "operationId": "R06",
+        "tags": ["좌석과 예약"],
+        "summary": "예약 취소",
+        "description": "**회원 전용** · 이용 시작 전 최신 rev로 취소합니다. 차감된 포인트를 반환하거나 이용권 적용 순서를 다시 계산합니다.",
+        "parameters": [
+          {
+            "name": "bookingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_-]+$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[^\\s,]+$"
+            },
+            "description": "작업별 난수. 종결 후 24시간 미만 동일 요청 재생"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "rev": {
+                    "type": "string",
+                    "pattern": "^\\S+$"
+                  }
+                },
+                "required": ["rev"]
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sid": []
+          }
+        ],
+        "success": {
+          "status": "200",
+          "schema": {
+            "$ref": "#/components/schemas/Booking"
+          }
+        },
+        "errors": {
+          "400": ["INVALID_INPUT"],
+          "401": ["SESSION_REQUIRED"],
+          "403": ["FORBIDDEN"],
+          "404": ["NOT_FOUND"],
+          "409": [
+            "KEY_REUSED",
+            "KEY_EXPIRED",
+            "IN_PROGRESS",
+            "STALE",
+            "NOT_CANCELLABLE",
+            "PASS_CONFLICT"
+          ],
+          "415": ["UNSUPPORTED_MEDIA"],
+          "429": ["RATE_LIMITED"],
+          "500": ["INTERNAL_ERROR"],
+          "503": ["UNAVAILABLE"]
+        }
+      }
+    },
+    "/api/v1/me/reservations/{bookingId}/review": {
+      "post": {
+        "operationId": "R07",
+        "tags": ["좌석과 예약"],
+        "summary": "이용 후기 작성",
+        "description": "**회원 전용** · 이용 완료한 공개 지점 예약당 한 번 작성합니다. 별점은 1~5점, 키워드는 지점 선택지에서 중복 없이 최대 3개, 본문은 앞뒤 공백을 제거한 뒤 1~1000자입니다.",
+        "parameters": [
+          {
+            "name": "bookingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_-]+$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[^\\s,]+$"
+            },
+            "description": "작업별 난수. 종결 후 24시간 미만 동일 요청 재생"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "rating": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5
+                  },
+                  "keywords": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "\\S"
+                    },
+                    "uniqueItems": true,
+                    "maxItems": 3
+                  },
+                  "body": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "maxLength": 1000
+                  }
+                },
+                "required": ["rating", "keywords", "body"]
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sid": []
+          }
+        ],
+        "success": {
+          "status": "201",
+          "schema": {
+            "$ref": "#/components/schemas/R07Response"
+          }
+        },
+        "errors": {
+          "400": ["INVALID_INPUT"],
+          "401": ["SESSION_REQUIRED"],
+          "403": ["FORBIDDEN"],
+          "404": ["NOT_FOUND"],
+          "409": [
+            "KEY_REUSED",
+            "KEY_EXPIRED",
+            "IN_PROGRESS",
+            "REVIEW_ALREADY_EXISTS",
+            "REVIEW_NOT_ELIGIBLE"
+          ],
+          "415": ["UNSUPPORTED_MEDIA"],
+          "422": ["INVALID_REVIEW"],
+          "429": ["RATE_LIMITED"],
+          "500": ["INTERNAL_ERROR"],
+          "503": ["UNAVAILABLE"]
+        }
+      }
+    },
+    "/api/v1/me/wallet": {
+      "get": {
+        "operationId": "W01",
+        "tags": ["포인트"],
+        "summary": "잔액과 거래",
+        "description": "**회원 전용** · 현재 잔액과 충전 가능 금액, 최신순 거래 내역을 조회합니다.",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\S+$"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "TOPUP",
+                "BOOK",
+                "BOOK_RETURN",
+                "BUY_PASS",
+                "PASS_RETURN"
+              ]
+            }
+          }
+        ],
+        "security": [
+          {
+            "sid": []
+          }
+        ],
+        "success": {
+          "status": "200",
+          "schema": {
+            "$ref": "#/components/schemas/Wallet"
+          }
+        },
+        "errors": {
+          "400": ["INVALID_INPUT"],
+          "401": ["SESSION_REQUIRED"],
+          "403": ["FORBIDDEN"],
+          "429": ["RATE_LIMITED"],
+          "500": ["INTERNAL_ERROR"],
+          "503": ["UNAVAILABLE"]
+        }
+      }
+    },
+    "/api/v1/me/topups": {
+      "post": {
+        "operationId": "W02",
+        "tags": ["포인트"],
+        "summary": "모의 충전",
+        "description": "**회원 전용** · 사용 가능한 금액으로 모의 포인트를 충전합니다. 실제 결제는 발생하지 않습니다.",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[^\\s,]+$"
+            },
+            "description": "작업별 난수. 종결 후 24시간 미만 동일 요청 재생"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "amount": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991,
+                    "enum": [10000, 30000, 50000, 100000]
+                  }
+                },
+                "required": ["amount"]
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sid": []
+          }
+        ],
+        "success": {
+          "status": "201",
+          "schema": {
+            "$ref": "#/components/schemas/Credit"
+          }
+        },
+        "errors": {
+          "400": ["INVALID_INPUT"],
+          "401": ["SESSION_REQUIRED"],
+          "403": ["FORBIDDEN"],
+          "409": ["KEY_REUSED", "KEY_EXPIRED", "IN_PROGRESS"],
+          "415": ["UNSUPPORTED_MEDIA"],
+          "422": ["INVALID_AMOUNT"],
+          "429": ["RATE_LIMITED"],
+          "500": ["INTERNAL_ERROR"],
+          "503": ["UNAVAILABLE"]
+        }
+      }
+    },
+    "/api/v1/pass-products": {
+      "get": {
+        "operationId": "P01",
+        "tags": ["이용권"],
+        "summary": "상품 목록",
+        "description": "**회원 전용** · 지점을 지정하면 해당 지점과 전 지점에서 사용할 수 있는 상품을 함께 조회합니다.",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\S+$"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "branchId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\S+$"
+            }
+          }
+        ],
+        "security": [
+          {
+            "sid": []
+          }
+        ],
+        "success": {
+          "status": "200",
+          "schema": {
+            "$ref": "#/components/schemas/P01Response"
+          }
+        },
+        "errors": {
+          "400": ["INVALID_INPUT"],
+          "401": ["SESSION_REQUIRED"],
+          "403": ["FORBIDDEN"],
+          "404": ["NOT_FOUND"],
+          "429": ["RATE_LIMITED"],
+          "500": ["INTERNAL_ERROR"],
+          "503": ["UNAVAILABLE"]
+        }
+      }
+    },
+    "/api/v1/pass-products/{productId}": {
+      "get": {
+        "operationId": "P02",
+        "tags": ["이용권"],
+        "summary": "상품 상세",
+        "description": "**회원 전용** · 판매 중인 상품의 적용 범위와 가격을 조회합니다.",
+        "parameters": [
+          {
+            "name": "productId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_-]+$"
+            }
+          }
+        ],
+        "security": [
+          {
+            "sid": []
+          }
+        ],
+        "success": {
+          "status": "200",
+          "schema": {
+            "$ref": "#/components/schemas/Product"
+          }
+        },
+        "errors": {
+          "400": ["INVALID_INPUT"],
+          "401": ["SESSION_REQUIRED"],
+          "403": ["FORBIDDEN"],
+          "404": ["NOT_FOUND"],
+          "429": ["RATE_LIMITED"],
+          "500": ["INTERNAL_ERROR"],
+          "503": ["UNAVAILABLE"]
+        }
+      }
+    },
+    "/api/v1/me/passes": {
+      "post": {
+        "operationId": "P03",
+        "tags": ["이용권"],
+        "summary": "구매",
+        "description": "**회원 전용** · 표시 가격과 현재 가격이 일치하면 포인트로 이용권을 구매합니다.",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[^\\s,]+$"
+            },
+            "description": "작업별 난수. 종결 후 24시간 미만 동일 요청 재생"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "productId": {
+                    "type": "string",
+                    "pattern": "^\\S+$"
+                  },
+                  "expectedPrice": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": ["productId", "expectedPrice"]
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sid": []
+          }
+        ],
+        "success": {
+          "status": "201",
+          "schema": {
+            "$ref": "#/components/schemas/Purchase"
+          }
+        },
+        "errors": {
+          "400": ["INVALID_INPUT"],
+          "401": ["SESSION_REQUIRED"],
+          "403": ["FORBIDDEN"],
+          "404": ["NOT_FOUND"],
+          "409": [
+            "KEY_REUSED",
+            "KEY_EXPIRED",
+            "IN_PROGRESS",
+            "STALE",
+            "INSUFFICIENT_POINTS"
+          ],
+          "415": ["UNSUPPORTED_MEDIA"],
+          "429": ["RATE_LIMITED"],
+          "500": ["INTERNAL_ERROR"],
+          "503": ["UNAVAILABLE"]
+        }
+      },
+      "get": {
+        "operationId": "P04",
+        "tags": ["이용권"],
+        "summary": "내 이용권",
+        "description": "**회원 전용** · 내 이용권을 상태별로 조회합니다. 예상 시작일과 실제 시작일은 다를 수 있습니다.",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\S+$"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["WAITING", "ACTIVE", "EXPIRED", "CANCELLED"]
+            }
+          }
+        ],
+        "security": [
+          {
+            "sid": []
+          }
+        ],
+        "success": {
+          "status": "200",
+          "schema": {
+            "$ref": "#/components/schemas/P04Response"
+          }
+        },
+        "errors": {
+          "400": ["INVALID_INPUT"],
+          "401": ["SESSION_REQUIRED"],
+          "403": ["FORBIDDEN"],
+          "429": ["RATE_LIMITED"],
+          "500": ["INTERNAL_ERROR"],
+          "503": ["UNAVAILABLE"]
+        }
+      }
+    },
+    "/api/v1/me/passes/{passId}/cancel-preview": {
+      "post": {
+        "operationId": "P05",
+        "tags": ["이용권"],
+        "summary": "취소 영향",
+        "description": "**회원 전용** · 개시 전 구매를 취소할 때의 반환액과 영향을 받는 예약, 남은 이용권 순서를 확인합니다. 미리보기는 15분간 유효합니다.",
+        "parameters": [
+          {
+            "name": "passId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_-]+$"
+            }
+          }
+        ],
+        "security": [
+          {
+            "sid": []
+          }
+        ],
+        "success": {
+          "status": "200",
+          "schema": {
+            "$ref": "#/components/schemas/PassImpact"
+          }
+        },
+        "errors": {
+          "400": ["INVALID_INPUT"],
+          "401": ["SESSION_REQUIRED"],
+          "403": ["FORBIDDEN"],
+          "404": ["NOT_FOUND"],
+          "409": ["NOT_CANCELLABLE"],
+          "429": ["RATE_LIMITED"],
+          "500": ["INTERNAL_ERROR"],
+          "503": ["UNAVAILABLE"]
+        }
+      }
+    },
+    "/api/v1/me/passes/{passId}/cancel": {
+      "post": {
+        "operationId": "P06",
+        "tags": ["이용권"],
+        "summary": "구매 취소",
+        "description": "**회원 전용** · 미리보기와 취소 대상을 다시 확인합니다. 추가 취소에 동의한 예약 ID를 confirmedIndirectIds에 담습니다. 추가 대상이 없어도 빈 배열이 필요합니다.",
+        "parameters": [
+          {
+            "name": "passId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_-]+$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[^\\s,]+$"
+            },
+            "description": "작업별 난수. 종결 후 24시간 미만 동일 요청 재생"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "previewId": {
+                    "type": "string",
+                    "pattern": "^\\S+$"
+                  },
+                  "confirmedIndirectIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^\\S+$"
+                    }
+                  }
+                },
+                "required": ["previewId", "confirmedIndirectIds"]
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sid": []
+          }
+        ],
+        "success": {
+          "status": "200",
+          "schema": {
+            "$ref": "#/components/schemas/PassResult"
+          }
+        },
+        "errors": {
+          "400": ["INVALID_INPUT"],
+          "401": ["SESSION_REQUIRED"],
+          "403": ["FORBIDDEN"],
+          "404": ["NOT_FOUND"],
+          "409": [
+            "KEY_REUSED",
+            "KEY_EXPIRED",
+            "IN_PROGRESS",
+            "STALE",
+            "NOT_CANCELLABLE",
+            "PASS_CONFLICT"
+          ],
+          "415": ["UNSUPPORTED_MEDIA"],
+          "429": ["RATE_LIMITED"],
+          "500": ["INTERNAL_ERROR"],
+          "503": ["UNAVAILABLE"]
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "sid": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "sid",
+        "description": "로그인 세션 쿠키. 유휴 30분 또는 발급 후 24시간이면 만료됩니다."
+      }
+    },
+    "schemas": {
+      "B01Response": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^\\S+$"
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                "region": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                "address": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                "cover": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^\\S+$"
+                        },
+                        "url": {
+                          "type": "string",
+                          "format": "uri",
+                          "pattern": "^https?://"
+                        }
+                      },
+                      "required": ["id", "url"]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "openNow": {
+                  "type": "boolean"
+                },
+                "distanceM": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "todayOpen": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "reviewSummary": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "averageRating": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "reviewCount": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "demoCount": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "ratingCounts": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "1": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "2": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "3": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "4": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "5": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": ["1", "2", "3", "4", "5"]
+                    },
+                    "highlights": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "keyword": {
+                            "type": "string",
+                            "minLength": 1,
+                            "pattern": "\\S"
+                          },
+                          "count": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": ["keyword", "count"]
+                      }
+                    }
+                  },
+                  "required": [
+                    "averageRating",
+                    "reviewCount",
+                    "demoCount",
+                    "ratingCounts",
+                    "highlights"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "region",
+                "address",
+                "cover",
+                "openNow",
+                "distanceM",
+                "reviewSummary"
+              ]
+            }
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\S+$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "regions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            }
+          }
+        },
+        "required": ["items", "nextCursor", "regions"]
+      },
+      "PublicBranch": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "region": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "address": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "lat": {
+            "type": "number"
+          },
+          "lng": {
+            "type": "number"
+          },
+          "facilities": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            }
+          },
+          "guide": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "policy": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^\\S+$"
+          },
+          "photos": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^\\S+$"
+                },
+                "url": {
+                  "type": "string",
+                  "format": "uri",
+                  "pattern": "^https?://"
+                }
+              },
+              "required": ["id", "url"]
+            }
+          },
+          "week": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "weekday": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "mode": {
+                  "type": "string",
+                  "enum": ["CLOSED", "HOURS", "ALL_DAY"]
+                },
+                "open": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "close": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "nextDay": {
+                  "type": "boolean"
+                }
+              },
+              "required": ["weekday", "mode", "open", "close", "nextDay"]
+            }
+          },
+          "closedDates": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          "openNow": {
+            "type": "boolean"
+          },
+          "reviewSummary": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "averageRating": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "reviewCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "demoCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "ratingCounts": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "1": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "2": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "3": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "4": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "5": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": ["1", "2", "3", "4", "5"]
+              },
+              "highlights": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "keyword": {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "\\S"
+                    },
+                    "count": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": ["keyword", "count"]
+                }
+              }
+            },
+            "required": [
+              "averageRating",
+              "reviewCount",
+              "demoCount",
+              "ratingCounts",
+              "highlights"
+            ]
+          },
+          "recentReviews": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "rating": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 5
+                },
+                "keywords": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  },
+                  "uniqueItems": true,
+                  "maxItems": 3
+                },
+                "body": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S",
+                  "maxLength": 1000
+                },
+                "id": {
+                  "type": "string",
+                  "pattern": "^\\S+$"
+                },
+                "isDemo": {
+                  "type": "boolean"
+                },
+                "nickname": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^\\d{4}-\\d\\d-\\d\\dT(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\+09:00$"
+                }
+              },
+              "required": [
+                "rating",
+                "keywords",
+                "body",
+                "id",
+                "isDemo",
+                "nickname",
+                "createdAt"
+              ]
+            },
+            "maxItems": 3
+          },
+          "reviewKeywords": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            }
+          }
+        },
+        "required": [
+          "name",
+          "region",
+          "address",
+          "lat",
+          "lng",
+          "facilities",
+          "guide",
+          "policy",
+          "id",
+          "photos",
+          "week",
+          "closedDates",
+          "openNow",
+          "reviewSummary",
+          "recentReviews",
+          "reviewKeywords"
+        ]
+      },
+      "B03Response": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "rating": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 5
+                },
+                "keywords": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  },
+                  "uniqueItems": true,
+                  "maxItems": 3
+                },
+                "body": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S",
+                  "maxLength": 1000
+                },
+                "id": {
+                  "type": "string",
+                  "pattern": "^\\S+$"
+                },
+                "isDemo": {
+                  "type": "boolean"
+                },
+                "nickname": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^\\d{4}-\\d\\d-\\d\\dT(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\+09:00$"
+                }
+              },
+              "required": [
+                "rating",
+                "keywords",
+                "body",
+                "id",
+                "isDemo",
+                "nickname",
+                "createdAt"
+              ]
+            }
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\S+$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": ["items", "nextCursor"]
+      },
+      "RegistrationSession": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "account": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^\\S+$"
+              },
+              "loginId": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "email": {
+                "type": "null"
+              },
+              "verified": {
+                "type": "boolean",
+                "enum": [false]
+              },
+              "role": {
+                "type": "string",
+                "enum": ["MEMBER"]
+              }
+            },
+            "required": ["id", "loginId", "email", "verified", "role"]
+          }
+        },
+        "required": ["account"]
+      },
+      "Session": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "account": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^\\S+$"
+              },
+              "loginId": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "email": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "email",
+                    "pattern": "@[^@]+\\."
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "verified": {
+                "type": "boolean"
+              },
+              "role": {
+                "type": "string",
+                "enum": ["MEMBER"]
+              }
+            },
+            "required": ["id", "loginId", "email", "verified", "role"]
+          }
+        },
+        "required": ["account"]
+      },
+      "Account": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^\\S+$"
+          },
+          "loginId": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "email",
+                "pattern": "@[^@]+\\."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "verified": {
+            "type": "boolean"
+          },
+          "role": {
+            "type": "string",
+            "enum": ["MEMBER"]
+          }
+        },
+        "required": ["id", "loginId", "email", "verified", "role"]
+      },
+      "MapView": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "start": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d\\d-\\d\\dT(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\+09:00$"
+          },
+          "end": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d\\d-\\d\\dT(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\+09:00$"
+          },
+          "branchId": {
+            "type": "string",
+            "pattern": "^\\S+$"
+          },
+          "seats": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^\\S+$"
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                "x": {
+                  "type": "number"
+                },
+                "y": {
+                  "type": "number"
+                },
+                "features": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": ["LAPTOP", "PARTITION", "GROUP"]
+                  }
+                },
+                "availability": {
+                  "type": "string",
+                  "enum": ["FREE", "TAKEN", "STOPPED"]
+                },
+                "matches": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "label",
+                "x",
+                "y",
+                "features",
+                "availability",
+                "matches"
+              ]
+            }
+          },
+          "memberConflict": {
+            "type": "boolean"
+          },
+          "memberBookingIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^\\S+$"
+            }
+          }
+        },
+        "required": ["start", "end", "branchId", "seats", "memberConflict"]
+      },
+      "Quote": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "start": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d\\d-\\d\\dT(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\+09:00$"
+          },
+          "end": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d\\d-\\d\\dT(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\+09:00$"
+          },
+          "branchId": {
+            "type": "string",
+            "pattern": "^\\S+$"
+          },
+          "seatId": {
+            "type": "string",
+            "pattern": "^\\S+$"
+          },
+          "branchName": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "seatLabel": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "price": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "normal": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "due": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "passId": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^\\S+$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "passProduct": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^\\S+$"
+                      },
+                      "scope": {
+                        "type": "string",
+                        "enum": ["BRANCH", "ALL"]
+                      },
+                      "branchId": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "pattern": "^\\S+$"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "branchName": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "pattern": "\\S"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "price": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "scope",
+                      "branchId",
+                      "branchName",
+                      "price"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "balance": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "missing": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "normal",
+              "due",
+              "passId",
+              "passProduct",
+              "balance",
+              "missing"
+            ]
+          },
+          "quoteId": {
+            "type": "string",
+            "pattern": "^\\S+$"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d\\d-\\d\\dT(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\+09:00$"
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "branchId",
+          "seatId",
+          "branchName",
+          "seatLabel",
+          "price",
+          "quoteId",
+          "expiresAt"
+        ]
+      },
+      "Booking": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "start": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d\\d-\\d\\dT(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\+09:00$"
+          },
+          "end": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d\\d-\\d\\dT(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\+09:00$"
+          },
+          "branchId": {
+            "type": "string",
+            "pattern": "^\\S+$"
+          },
+          "seatId": {
+            "type": "string",
+            "pattern": "^\\S+$"
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^\\S+$"
+          },
+          "branchName": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "seatLabel": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["SCHEDULED", "IN_USE", "COMPLETED", "CANCELLED", "ENDED"]
+          },
+          "passId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\S+$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "charged": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "refunded": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "cancellable": {
+            "type": "boolean"
+          },
+          "cancelRefund": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "cause": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "USER",
+                  "PASS_CANCEL",
+                  "CLOSURE",
+                  "STOP",
+                  "REFUND",
+                  "NO_ALTERNATIVE"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "changedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d\\d-\\d\\dT(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\+09:00$"
+          },
+          "endedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^\\d{4}-\\d\\d-\\d\\dT(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\+09:00$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rev": {
+            "type": "string",
+            "pattern": "^\\S+$"
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "branchId",
+          "seatId",
+          "id",
+          "branchName",
+          "seatLabel",
+          "status",
+          "passId",
+          "charged",
+          "refunded",
+          "cancellable",
+          "cancelRefund",
+          "cause",
+          "changedAt",
+          "endedAt",
+          "rev"
+        ]
+      },
+      "R04Response": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "start": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^\\d{4}-\\d\\d-\\d\\dT(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\+09:00$"
+                },
+                "end": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^\\d{4}-\\d\\d-\\d\\dT(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\+09:00$"
+                },
+                "branchId": {
+                  "type": "string",
+                  "pattern": "^\\S+$"
+                },
+                "seatId": {
+                  "type": "string",
+                  "pattern": "^\\S+$"
+                },
+                "id": {
+                  "type": "string",
+                  "pattern": "^\\S+$"
+                },
+                "branchName": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                "seatLabel": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "SCHEDULED",
+                    "IN_USE",
+                    "COMPLETED",
+                    "CANCELLED",
+                    "ENDED"
+                  ]
+                },
+                "passId": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^\\S+$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "charged": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "refunded": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "cancellable": {
+                  "type": "boolean"
+                },
+                "cancelRefund": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "cause": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "USER",
+                        "PASS_CANCEL",
+                        "CLOSURE",
+                        "STOP",
+                        "REFUND",
+                        "NO_ALTERNATIVE"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "changedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^\\d{4}-\\d\\d-\\d\\dT(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\+09:00$"
+                },
+                "endedAt": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^\\d{4}-\\d\\d-\\d\\dT(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\+09:00$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "rev": {
+                  "type": "string",
+                  "pattern": "^\\S+$"
+                },
+                "reviewStatus": {
+                  "type": "string",
+                  "enum": ["AVAILABLE", "WRITTEN", "UNAVAILABLE"]
+                }
+              },
+              "required": [
+                "start",
+                "end",
+                "branchId",
+                "seatId",
+                "id",
+                "branchName",
+                "seatLabel",
+                "status",
+                "passId",
+                "charged",
+                "refunded",
+                "cancellable",
+                "cancelRefund",
+                "cause",
+                "changedAt",
+                "endedAt",
+                "rev",
+                "reviewStatus"
+              ]
+            }
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\S+$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": ["items", "nextCursor"]
+      },
+      "MemberBooking": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "start": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d\\d-\\d\\dT(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\+09:00$"
+          },
+          "end": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d\\d-\\d\\dT(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\+09:00$"
+          },
+          "branchId": {
+            "type": "string",
+            "pattern": "^\\S+$"
+          },
+          "seatId": {
+            "type": "string",
+            "pattern": "^\\S+$"
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^\\S+$"
+          },
+          "branchName": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "seatLabel": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["SCHEDULED", "IN_USE", "COMPLETED", "CANCELLED", "ENDED"]
+          },
+          "passId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\S+$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "charged": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "refunded": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "cancellable": {
+            "type": "boolean"
+          },
+          "cancelRefund": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "cause": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "USER",
+                  "PASS_CANCEL",
+                  "CLOSURE",
+                  "STOP",
+                  "REFUND",
+                  "NO_ALTERNATIVE"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "changedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d\\d-\\d\\dT(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\+09:00$"
+          },
+          "endedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^\\d{4}-\\d\\d-\\d\\dT(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\+09:00$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rev": {
+            "type": "string",
+            "pattern": "^\\S+$"
+          },
+          "reviewStatus": {
+            "type": "string",
+            "enum": ["AVAILABLE", "WRITTEN", "UNAVAILABLE"]
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "branchId",
+          "seatId",
+          "id",
+          "branchName",
+          "seatLabel",
+          "status",
+          "passId",
+          "charged",
+          "refunded",
+          "cancellable",
+          "cancelRefund",
+          "cause",
+          "changedAt",
+          "endedAt",
+          "rev",
+          "reviewStatus"
+        ]
+      },
+      "R07Response": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "review": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "rating": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 5
+              },
+              "keywords": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                "uniqueItems": true,
+                "maxItems": 3
+              },
+              "body": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S",
+                "maxLength": 1000
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^\\S+$"
+              },
+              "isDemo": {
+                "type": "boolean"
+              },
+              "nickname": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^\\d{4}-\\d\\d-\\d\\dT(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\+09:00$"
+              }
+            },
+            "required": [
+              "rating",
+              "keywords",
+              "body",
+              "id",
+              "isDemo",
+              "nickname",
+              "createdAt"
+            ]
+          },
+          "reviewSummary": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "averageRating": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "reviewCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "demoCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "ratingCounts": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "1": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "2": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "3": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "4": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "5": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": ["1", "2", "3", "4", "5"]
+              },
+              "highlights": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "keyword": {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "\\S"
+                    },
+                    "count": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": ["keyword", "count"]
+                }
+              }
+            },
+            "required": [
+              "averageRating",
+              "reviewCount",
+              "demoCount",
+              "ratingCounts",
+              "highlights"
+            ]
+          }
+        },
+        "required": ["review", "reviewSummary"]
+      },
+      "Wallet": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^\\S+$"
+                },
+                "at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^\\d{4}-\\d\\d-\\d\\dT(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\+09:00$"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "TOPUP",
+                    "BOOK",
+                    "BOOK_RETURN",
+                    "BUY_PASS",
+                    "PASS_RETURN"
+                  ]
+                },
+                "delta": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "balance": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "bookingId": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^\\S+$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "passId": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^\\S+$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "branchId": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^\\S+$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "booking": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "start": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^\\d{4}-\\d\\d-\\d\\dT(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\+09:00$"
+                    },
+                    "end": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^\\d{4}-\\d\\d-\\d\\dT(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\+09:00$"
+                    },
+                    "branchName": {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "\\S"
+                    },
+                    "seatLabel": {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "\\S"
+                    }
+                  },
+                  "required": ["start", "end", "branchName", "seatLabel"]
+                },
+                "product": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^\\S+$"
+                    },
+                    "scope": {
+                      "type": "string",
+                      "enum": ["BRANCH", "ALL"]
+                    },
+                    "branchId": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^\\S+$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "branchName": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1,
+                          "pattern": "\\S"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "price": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": ["id", "scope", "branchId", "branchName", "price"]
+                }
+              },
+              "required": [
+                "id",
+                "at",
+                "kind",
+                "delta",
+                "balance",
+                "bookingId",
+                "passId",
+                "branchId"
+              ]
+            }
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\S+$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "balance": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          }
+        },
+        "required": ["items", "nextCursor", "balance", "options"]
+      },
+      "Credit": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "entry": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^\\S+$"
+              },
+              "at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^\\d{4}-\\d\\d-\\d\\dT(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\+09:00$"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "TOPUP",
+                  "BOOK",
+                  "BOOK_RETURN",
+                  "BUY_PASS",
+                  "PASS_RETURN"
+                ]
+              },
+              "delta": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "balance": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "bookingId": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^\\S+$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "passId": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^\\S+$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "branchId": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^\\S+$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "at",
+              "kind",
+              "delta",
+              "balance",
+              "bookingId",
+              "passId",
+              "branchId"
+            ]
+          },
+          "balance": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": ["entry", "balance"]
+      },
+      "P01Response": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^\\S+$"
+                },
+                "scope": {
+                  "type": "string",
+                  "enum": ["BRANCH", "ALL"]
+                },
+                "branchId": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^\\S+$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "branchName": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "\\S"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "price": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": ["id", "scope", "branchId", "branchName", "price"]
+            }
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\S+$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": ["items", "nextCursor"]
+      },
+      "Product": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^\\S+$"
+          },
+          "scope": {
+            "type": "string",
+            "enum": ["BRANCH", "ALL"]
+          },
+          "branchId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\S+$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "branchName": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "price": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": ["id", "scope", "branchId", "branchName", "price"]
+      },
+      "Purchase": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "pass": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^\\S+$"
+              },
+              "product": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^\\S+$"
+                  },
+                  "scope": {
+                    "type": "string",
+                    "enum": ["BRANCH", "ALL"]
+                  },
+                  "branchId": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^\\S+$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "branchName": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "pattern": "\\S"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "price": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": ["id", "scope", "branchId", "branchName", "price"]
+              },
+              "purchasedAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^\\d{4}-\\d\\d-\\d\\dT(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\+09:00$"
+              },
+              "position": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "status": {
+                "type": "string",
+                "enum": ["WAITING", "ACTIVE", "EXPIRED", "CANCELLED"]
+              },
+              "expectedStart": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^\\d{4}-\\d\\d-\\d\\dT(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\+09:00$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "startsAt": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^\\d{4}-\\d\\d-\\d\\dT(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\+09:00$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "expiresAt": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^\\d{4}-\\d\\d-\\d\\dT(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\+09:00$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "cancelledAt": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^\\d{4}-\\d\\d-\\d\\dT(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\+09:00$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "cancellable": {
+                "type": "boolean"
+              },
+              "rev": {
+                "type": "string",
+                "pattern": "^\\S+$"
+              }
+            },
+            "required": [
+              "id",
+              "product",
+              "purchasedAt",
+              "position",
+              "status",
+              "expectedStart",
+              "startsAt",
+              "expiresAt",
+              "cancelledAt",
+              "cancellable",
+              "rev"
+            ]
+          },
+          "balance": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "entry": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^\\S+$"
+              },
+              "at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^\\d{4}-\\d\\d-\\d\\dT(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\+09:00$"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "TOPUP",
+                  "BOOK",
+                  "BOOK_RETURN",
+                  "BUY_PASS",
+                  "PASS_RETURN"
+                ]
+              },
+              "delta": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "balance": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "bookingId": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^\\S+$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "passId": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^\\S+$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "branchId": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^\\S+$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "at",
+              "kind",
+              "delta",
+              "balance",
+              "bookingId",
+              "passId",
+              "branchId"
+            ]
+          }
+        },
+        "required": ["pass", "balance", "entry"]
+      },
+      "P04Response": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^\\S+$"
+                },
+                "product": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^\\S+$"
+                    },
+                    "scope": {
+                      "type": "string",
+                      "enum": ["BRANCH", "ALL"]
+                    },
+                    "branchId": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^\\S+$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "branchName": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1,
+                          "pattern": "\\S"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "price": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": ["id", "scope", "branchId", "branchName", "price"]
+                },
+                "purchasedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^\\d{4}-\\d\\d-\\d\\dT(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\+09:00$"
+                },
+                "position": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "status": {
+                  "type": "string",
+                  "enum": ["WAITING", "ACTIVE", "EXPIRED", "CANCELLED"]
+                },
+                "expectedStart": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^\\d{4}-\\d\\d-\\d\\dT(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\+09:00$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "startsAt": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^\\d{4}-\\d\\d-\\d\\dT(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\+09:00$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "expiresAt": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^\\d{4}-\\d\\d-\\d\\dT(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\+09:00$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "cancelledAt": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^\\d{4}-\\d\\d-\\d\\dT(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\+09:00$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "cancellable": {
+                  "type": "boolean"
+                },
+                "rev": {
+                  "type": "string",
+                  "pattern": "^\\S+$"
+                }
+              },
+              "required": [
+                "id",
+                "product",
+                "purchasedAt",
+                "position",
+                "status",
+                "expectedStart",
+                "startsAt",
+                "expiresAt",
+                "cancelledAt",
+                "cancellable",
+                "rev"
+              ]
+            }
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\S+$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": ["items", "nextCursor"]
+      },
+      "PassImpact": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "previewId": {
+            "type": "string",
+            "pattern": "^\\S+$"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d\\d-\\d\\dT(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\+09:00$"
+          },
+          "allowed": {
+            "type": "boolean"
+          },
+          "refund": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "cancelIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^\\S+$"
+            }
+          },
+          "passId": {
+            "type": "string",
+            "pattern": "^\\S+$"
+          },
+          "indirectCancelIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^\\S+$"
+            }
+          },
+          "remainingOrder": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^\\S+$"
+            }
+          }
+        },
+        "required": [
+          "previewId",
+          "expiresAt",
+          "allowed",
+          "refund",
+          "cancelIds",
+          "passId",
+          "indirectCancelIds",
+          "remainingOrder"
+        ]
+      },
+      "PassResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "pass": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^\\S+$"
+              },
+              "product": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^\\S+$"
+                  },
+                  "scope": {
+                    "type": "string",
+                    "enum": ["BRANCH", "ALL"]
+                  },
+                  "branchId": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^\\S+$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "branchName": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "pattern": "\\S"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "price": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": ["id", "scope", "branchId", "branchName", "price"]
+              },
+              "purchasedAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^\\d{4}-\\d\\d-\\d\\dT(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\+09:00$"
+              },
+              "position": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "status": {
+                "type": "string",
+                "enum": ["WAITING", "ACTIVE", "EXPIRED", "CANCELLED"]
+              },
+              "expectedStart": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^\\d{4}-\\d\\d-\\d\\dT(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\+09:00$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "startsAt": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^\\d{4}-\\d\\d-\\d\\dT(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\+09:00$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "expiresAt": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^\\d{4}-\\d\\d-\\d\\dT(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\+09:00$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "cancelledAt": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^\\d{4}-\\d\\d-\\d\\dT(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\+09:00$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "cancellable": {
+                "type": "boolean"
+              },
+              "rev": {
+                "type": "string",
+                "pattern": "^\\S+$"
+              }
+            },
+            "required": [
+              "id",
+              "product",
+              "purchasedAt",
+              "position",
+              "status",
+              "expectedStart",
+              "startsAt",
+              "expiresAt",
+              "cancelledAt",
+              "cancellable",
+              "rev"
+            ]
+          },
+          "indirectCancelIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^\\S+$"
+            }
+          },
+          "cancelledIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^\\S+$"
+            }
+          },
+          "remainingOrder": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^\\S+$"
+            }
+          },
+          "balance": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "entry": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^\\S+$"
+              },
+              "at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^\\d{4}-\\d\\d-\\d\\dT(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\+09:00$"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "TOPUP",
+                  "BOOK",
+                  "BOOK_RETURN",
+                  "BUY_PASS",
+                  "PASS_RETURN"
+                ]
+              },
+              "delta": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "balance": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "bookingId": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^\\S+$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "passId": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^\\S+$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "branchId": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^\\S+$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "at",
+              "kind",
+              "delta",
+              "balance",
+              "bookingId",
+              "passId",
+              "branchId"
+            ]
+          }
+        },
+        "required": [
+          "pass",
+          "indirectCancelIds",
+          "cancelledIds",
+          "remainingOrder",
+          "balance",
+          "entry"
+        ]
+      }
+    }
+  }
+}
